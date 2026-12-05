@@ -1,7 +1,9 @@
 import { Type } from "@google/genai";
 import type {
+  CompanyChoice,
   LiveQuestion,
   QuizScenario,
+  RecoveryStep,
   SampleMessage,
   ScamGuide,
   Tactic,
@@ -10,6 +12,8 @@ import type {
 
 export const TEXT_SIZE_STORAGE_KEY = "scam-check-text-size";
 export const HISTORY_STORAGE_KEY = "scam-check-history-v1";
+export const RECOVERY_TRACKER_STORAGE_KEY = "scam-check-recovery-tracker-v1";
+export const EVIDENCE_NOTE_STORAGE_KEY = "scam-check-evidence-note-v1";
 export const MAX_HISTORY_ITEMS = 30;
 export const MAX_HISTORY_TEXT_LENGTH = 300;
 export const MAX_SCREENSHOT_BYTES = 4 * 1024 * 1024;
@@ -147,9 +151,22 @@ export const LIVE_CALL_COPY = {
     "Example: A man said he was from CBI and asked me to stay on video call.",
 } as const;
 
+export const CALL_COACH_COPY = {
+  buttonLabel: "What should I say?",
+  title: "Read these calm lines out loud",
+  lines: [
+    "I will call the official number myself.",
+    "I do not share OTP, PIN, or passwords.",
+    "I am ending this call now.",
+  ],
+  closingLine: "Hang up. You do not need to explain.",
+} as const;
+
 export const EMERGENCY_COPY = {
   title: "I already shared an OTP or sent money",
-  sectionTitle: "Act now",
+  topNote:
+    "Reporting quickly may help stop further loss. We cannot promise to get money back.",
+  sectionTitle: "Fraud Recovery Tracker",
   steps: [
     "Call 1930 now and report at cybercrime.gov.in. The sooner, the better.",
     "Call your bank using the number printed on the back of your card or on its official website. Ask them to block your card, account and UPI.",
@@ -191,20 +208,101 @@ export const EMERGENCY_COPY = {
   makeComplaintButton: "Make my complaint",
 } as const;
 
+export const RECOVERY_TRACKER_STEPS: RecoveryStep[] = [
+  {
+    id: "call-1930",
+    number: 1,
+    title: "Call 1930",
+    explanation:
+      "Call the national cybercrime helpline right away so they can log your report quickly.",
+    script:
+      "I want to report a cyber fraud. I shared an OTP or sent money. Please guide me.",
+    telNumber: "1930",
+  },
+  {
+    id: "report-cybercrime",
+    number: 2,
+    title: "Report on cybercrime.gov.in",
+    explanation:
+      "File your online report on the official Government of India cybercrime portal.",
+    portalUrl: "https://cybercrime.gov.in",
+    portalLabel: "Open cybercrime.gov.in",
+  },
+  {
+    id: "call-bank",
+    number: 3,
+    title: "Call your bank using its official number",
+    explanation:
+      "Use the number printed on the back of your card or on the bank’s official website, not a number from the scam.",
+    script:
+      "I think I was scammed. Please block my card, account and UPI immediately. I may have shared an OTP or sent money. Please help me stop further transactions.",
+  },
+  {
+    id: "change-pins",
+    number: 4,
+    title: "Change your UPI PIN and banking passwords",
+    explanation:
+      "Open your official bank or UPI app yourself and set a new PIN and password. Never type them into this app.",
+  },
+  {
+    id: "save-evidence",
+    number: 5,
+    title: "Save screenshots and transaction IDs",
+    explanation:
+      "Keep screenshots of chats, payment slips, and caller numbers, and write down the details safely.",
+    opensEvidence: true,
+  },
+  {
+    id: "bank-followup",
+    number: 6,
+    title: "Follow up with your bank if money was taken",
+    explanation:
+      "Ask for a complaint number and write it down so you can track it.",
+    script:
+      "Please give me the written complaint number for my cyber fraud report so I can keep a record.",
+  },
+  {
+    id: "rbi-portal",
+    number: 7,
+    title: "File a complaint on the RBI complaint portal",
+    explanation:
+      "If the bank does not solve your issue, you can file a complaint on the official RBI portal.",
+    portalUrl: "https://cms.rbi.org.in",
+    portalLabel: "Open cms.rbi.org.in",
+  },
+];
+
 export const RESULT_COPY = {
   doThisNow: "Do this now",
   whyWeSayThis: "Why we say this",
   whatYouShared: "What you shared",
-  warnYourFamily: "Warn your family",
-  sendWhatsApp: "Send on WhatsApp",
+  warnYourFamily: "Send family alert",
+  sendWhatsApp: "WhatsApp",
+  sendSms: "SMS",
   copy: "Copy",
   share: "Share",
-  familyCopied: "Family warning copied.",
+  familyCopied: "Family alert copied.",
   readAloud: "Read aloud",
   stopReading: "Stop reading",
   call1930: "Call 1930",
   checkSomethingElse: "Check something else",
   fiveRulesTitle: "5 rules that stop most scams",
+} as const;
+
+export const FAMILY_ALERT_COPY = {
+  title: "Send family alert",
+  message:
+    "URGENT: I may be facing a scam. Please do not send money or share OTP, PIN, CVV or passwords with anyone. If someone calls claiming to be me or a family member, hang up and call back on the saved number. Ask for our family safe word.",
+  safeWordTitle: "Family safe word",
+  safeWordTip:
+    "Choose a secret word with your family. Do not save it in this app.",
+} as const;
+
+export const TRUSTED_PERSON_COPY = {
+  title: "Call someone you trust",
+  subtitle: "Before sending money, call this person.",
+  addPrompt: "Add up to 2 trusted family members or friends so you can call them in one tap.",
+  manageLabel: "Manage trusted people",
 } as const;
 
 export const FIVE_SAFETY_RULES: string[] = [
@@ -216,17 +314,70 @@ export const FIVE_SAFETY_RULES: string[] = [
 ];
 
 export const FAMILY_COPY = {
-  title: "Protect your family",
+  title: "Trusted people & family",
   safeWordTitle: "Family safe word",
   safeWordBody:
     "Choose a secret word with your family. If a “relative” calls asking for money, ask for the word. Then hang up and call them back on their saved phone number.",
   safeWordExtra:
-    "Do not trust a voice alone, because voices can be cloned.",
+    "Do not trust a voice alone, because voices can be cloned. Do not save your safe word in this app.",
   shareTitle: "Share this app",
   shareButton: "Share with a parent on WhatsApp",
   whatsappShareMessage:
     "Please use Scam Check before sending money or sharing OTP. Remember: police do not arrest people by video call, and no real bank asks for OTP or money to verify your account.",
   fiveRulesTitle: "5 rules that stop most scams",
+} as const;
+
+export const REAL_COMPANY_COPY = {
+  title: "Call the real company",
+  subtitle: "Choose who you need to reach safely.",
+  warning: "Do not call a number given by the caller or in a suspicious message.",
+  safeStepsTitlePrefix: "How to contact your",
+  safeSteps: [
+    "Open the official app on your phone.",
+    "Call the number printed on the back of your card or on your bill.",
+    "Type the official website yourself. Do not click links in messages.",
+  ],
+  choices: [
+    {
+      id: "bank",
+      label: "Bank",
+      description: "Check an account warning, card block, or KYC request.",
+    },
+    {
+      id: "upi",
+      label: "UPI app",
+      description: "Check a payment, refund, or collect request.",
+    },
+    {
+      id: "courier",
+      label: "Courier company",
+      description: "Check a parcel, customs, or delivery problem.",
+    },
+    {
+      id: "mobile",
+      label: "Mobile network",
+      description: "Check a SIM block, eKYC, or number disconnection call.",
+    },
+    {
+      id: "insurance",
+      label: "Insurance company",
+      description: "Check a policy bonus, lapse, or refund message.",
+    },
+    {
+      id: "government",
+      label: "Government service",
+      description: "Check a police, court, tax, Aadhaar, or customs claim.",
+    },
+  ] as CompanyChoice[],
+} as const;
+
+export const EVIDENCE_NOTE_COPY = {
+  title: "Save scam details",
+  subtitle: "Write down what happened so you have everything ready for 1930 or your bank.",
+  warning: "Do not type OTP, card number, Aadhaar or PIN here.",
+  localNotice: "Saved only on this phone. Nothing is sent anywhere.",
+  maskedNotice:
+    "We automatically hid possible OTP, card, Aadhaar, or password details before saving.",
 } as const;
 
 export const TACTIC_DEFINITIONS: Record<Tactic, string> = {

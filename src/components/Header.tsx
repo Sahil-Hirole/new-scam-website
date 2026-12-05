@@ -20,10 +20,12 @@ interface NavTab {
 const NAV_TABS: NavTab[] = [
   { id: "home", label: "Checker" },
   { id: "live", label: "Live call" },
-  { id: "emergency", label: "Emergency" },
+  { id: "emergency", label: "Recovery" },
+  { id: "real-company", label: "Real company" },
+  { id: "evidence", label: "Save details" },
   { id: "learn", label: "Learn" },
-  { id: "family", label: "Family" },
-  { id: "history", label: "My past checks" },
+  { id: "family", label: "Trusted" },
+  { id: "history", label: "History" },
 ];
 
 export function Header({
@@ -37,7 +39,7 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-[#D8E1EA]">
-      <div className="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         {/* Left: Dark navy rounded-xl shield badge + Scam Check */}
         <button
           type="button"
@@ -53,10 +55,10 @@ export function Header({
           </span>
         </button>
 
-        {/* Center: Flat underline navigation tabs on desktop */}
+        {/* Center: Flat underline navigation tabs on large desktop */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-5"
+          className="hidden lg:flex items-center gap-3.5"
         >
           {NAV_TABS.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -70,7 +72,7 @@ export function Header({
                 type="button"
                 onClick={() => onNavigate(tab.id)}
                 aria-current={isActive ? "page" : undefined}
-                className={`min-h-[52px] px-1 font-bold text-[0.85rem] border-b-[3px] transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[52px] px-1 font-bold text-[0.82rem] border-b-[3px] transition-colors cursor-pointer whitespace-nowrap ${
                   isActive
                     ? "border-[#0B4F9E] text-[#0F1F2E]"
                     : "border-transparent text-[#334155] hover:text-[#0F1F2E]"
@@ -121,12 +123,12 @@ export function Header({
         </div>
       </div>
 
-      {/* Mobile secondary tab strip for quick single-tap switching */}
+      {/* Mobile & tablet secondary tab strip for quick single-tap switching */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden border-t border-[#E2E8F0] bg-white overflow-x-auto"
+        className="lg:hidden border-t border-[#E2E8F0] bg-white overflow-x-auto"
       >
-        <div className="max-w-5xl mx-auto px-3 flex items-center gap-3">
+        <div className="max-w-6xl mx-auto px-3 flex items-center gap-3">
           {NAV_TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             return (

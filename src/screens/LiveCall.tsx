@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { CallCoachPanel } from "../components/CallCoachPanel";
 import {
   CheckIcon,
   PhoneIcon,
@@ -22,8 +23,8 @@ import {
   speakIndianEnglish,
   stopSpeaking,
 } from "../lib/speech";
-import { loadTrustedContact, sanitizeTelHref } from "../lib/trustedContact";
-import type { CheckResult } from "../types";
+import { loadPrimaryTrustedPerson, sanitizeTelHref } from "../lib/trustedContact";
+import type { CheckResult, Screen } from "../types";
 
 interface LiveCallProps {
   onCheckCompleted: (
@@ -31,9 +32,10 @@ interface LiveCallProps {
     linkText: string,
     result: CheckResult
   ) => void;
+  onNavigate?: (screen: Screen) => void;
 }
 
-export function LiveCall({ onCheckCompleted }: LiveCallProps) {
+export function LiveCall({ onCheckCompleted, onNavigate }: LiveCallProps) {
   const [answers, setAnswers] = useState<Record<string, boolean>>({});
   const [stepIndex, setStepIndex] = useState(0);
   const [showFollowUpForm, setShowFollowUpForm] = useState(false);
@@ -156,6 +158,8 @@ export function LiveCall({ onCheckCompleted }: LiveCallProps) {
           result={deepResult}
           originalText={submittedSummary}
           onCheckAnother={handleRestart}
+          onOpenRecovery={onNavigate ? () => onNavigate("emergency") : undefined}
+          onManageTrusted={onNavigate ? () => onNavigate("family") : undefined}
         />
       </div>
     );
@@ -205,9 +209,9 @@ export function LiveCall({ onCheckCompleted }: LiveCallProps) {
           </a>
 
           {(() => {
-            const trusted = loadTrustedContact();
-            const trustedTel = sanitizeTelHref(trusted.phone);
-            if (!trustedTel) return null;
+            const trusted = loadPrimaryTrustedPerson();
+            const trustedTel = trusted ? sanitizeTelHref(trusted.phone) : "";
+            if (!trusted || !trustedTel) return null;
             return (
               <a
                 href={trustedTel}
@@ -220,6 +224,8 @@ export function LiveCall({ onCheckCompleted }: LiveCallProps) {
               </a>
             );
           })()}
+
+          <CallCoachPanel variant="on-red" />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
@@ -304,6 +310,9 @@ export function LiveCall({ onCheckCompleted }: LiveCallProps) {
 
       {/* Live risk meter */}
       <RiskMeter score={riskScore} compact />
+
+      {/* Big "What should I say?" Call Coach */}
+      <CallCoachPanel />
 
       {!allQuestionsDone && !showFollowUpForm ? (
         <div className="rounded-[16px] border-2 border-[#C5D0D8] bg-white p-5 sm:p-6 space-y-6">

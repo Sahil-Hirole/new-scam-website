@@ -1,21 +1,58 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { CheckIcon, CopyIcon, PhoneIcon, ShieldCheckIcon } from "../components/Icons";
-import { FAMILY_COPY, FIVE_SAFETY_RULES } from "../constants";
+import { Trash2 } from "lucide-react";
 import {
-  loadTrustedContact,
+  CheckIcon,
+  CopyIcon,
+  PhoneIcon,
+  ShieldCheckIcon,
+} from "../components/Icons";
+import {
+  FAMILY_ALERT_COPY,
+  FAMILY_COPY,
+  FIVE_SAFETY_RULES,
+} from "../constants";
+import { maskSensitiveData } from "../lib/rules";
+import {
+  loadTrustedPeople,
+  MAX_TRUSTED_PEOPLE,
   sanitizeTelHref,
-  saveTrustedContact,
+  saveTrustedPeople,
 } from "../lib/trustedContact";
+import type { TrustedPerson } from "../types";
+
+function makeEmptySlot(index: number): TrustedPerson {
+  return {
+    id: `trusted-${index + 1}`,
+    name: "",
+    phone: "",
+    relationship: "",
+  };
+}
+
+function toTwoSlots(saved: TrustedPerson[]): [TrustedPerson, TrustedPerson] {
+  return [
+    saved[0] ?? makeEmptySlot(0),
+    saved[1] ?? makeEmptySlot(1),
+  ];
+}
 
 export function Family() {
   const [copied, setCopied] = useState(false);
-  const [contact, setContact] = useState(() => loadTrustedContact());
+  const [slots, setSlots] = useState<[TrustedPerson, TrustedPerson]>(() =>
+    toTwoSlots(loadTrustedPeople())
+  );
   const [savedNotice, setSavedNotice] = useState(false);
 
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
     FAMILY_COPY.whatsappShareMessage
   )}`;
+
+  const hasSensitiveInput = slots.some(
+    (p) =>
+      maskSensitiveData(p.name).didMask ||
+      maskSensitiveData(p.relationship).didMask
+  );
 
   async function handleCopy() {
     try {
@@ -27,14 +64,36 @@ export function Family() {
     }
   }
 
-  function handleSaveTrusted(e: FormEvent) {
-    e.preventDefault();
-    saveTrustedContact(contact);
+  function updateSlot(
+    index: 0 | 1,
+    field: "name" | "phone" | "relationship",
+    value: string
+  ) {
+    setSlots((prev) => {
+      const next: [TrustedPerson, TrustedPerson] = [{ ...prev[0] }, { ...prev[1] }];
+      next[index] = { ...next[index], [field]: value };
+      return next;
+    });
+  }
+
+  function handleClearSlot(index: 0 | 1) {
+    setSlots((prev) => {
+      const next: [TrustedPerson, TrustedPerson] = [{ ...prev[0] }, { ...prev[1] }];
+      next[index] = makeEmptySlot(index);
+      const persisted = saveTrustedPeople(next);
+      return toTwoSlots(persisted);
+    });
     setSavedNotice(true);
     window.setTimeout(() => setSavedNotice(false), 4000);
   }
 
-  const telHref = sanitizeTelHref(contact.phone);
+  function handleSaveTrusted(e: FormEvent) {
+    e.preventDefault();
+    const saved = saveTrustedPeople(slots);
+    setSlots(toTwoSlots(saved));
+    setSavedNotice(true);
+    window.setTimeout(() => setSavedNotice(false), 4000);
+  }
 
   return (
     <div className="space-y-6">
@@ -42,98 +101,135 @@ export function Family() {
         {FAMILY_COPY.title}
       </h1>
 
-      {/* Trusted person speed-call & safe word saved locally */}
+      {/* Up to 2 trusted people saved locally */}
       <section className="rounded-2xl border border-[#D8E1EA] bg-white p-5 sm:p-6 space-y-4">
         <div className="space-y-1">
           <h2 className="text-[24px] font-bold tracking-tight text-[#0F1F2E]">
-            Save a trusted person to call first
+            Call someone you trust (up to {MAX_TRUSTED_PEOPLE} people)
           </h2>
           <p className="text-[#334155]">
-            If you get a scary call or scam warning, you will see a one-tap
-            button to call this person right away. Saved only on this phone.
+            Before sending money, call this person. We save these details only
+            on your phone and never read your phone’s contacts or send messages
+            automatically.
           </p>
         </div>
 
-        <form onSubmit={handleSaveTrusted} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="trusted-name"
-                className="block font-bold text-[#0F1F2E]"
-              >
-                Person’s name
-              </label>
-              <input
-                id="trusted-name"
-                type="text"
-                value={contact.name}
-                onChange={(e) =>
-                  setContact((prev) => ({ ...prev, name: e.target.value }))
-                }
-                placeholder="Example: Son or Meera"
-                className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-[#F8FAFC] px-4 py-2.5 text-[#0F1F2E]"
-              />
-            </div>
+        <form onSubmit={handleSaveTrusted} className="space-y-5">
+          {([0, 1] as const).map((idx) => {
+            const person = slots[idx];
+            const telHref = sanitizeTelHref(person.phone);
+            const hasValues = Boolean(
+              person.name.trim() ||
+                person.phone.trim() ||
+                person.relationship.trim()
+            );
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="trusted-phone"
-                className="block font-bold text-[#0F1F2E]"
+            return (
+              <div
+                key={person.id}
+                className="rounded-2xl border border-[#D8E1EA] bg-[#F8FAFC] p-4 sm:p-5 space-y-4"
               >
-                Phone number
-              </label>
-              <input
-                id="trusted-phone"
-                type="tel"
-                value={contact.phone}
-                onChange={(e) =>
-                  setContact((prev) => ({ ...prev, phone: e.target.value }))
-                }
-                placeholder="Example: +91 98..."
-                className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-[#F8FAFC] px-4 py-2.5 text-[#0F1F2E]"
-              />
-            </div>
-          </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-[20px] font-bold text-[#0F1F2E]">
+                    Trusted person {idx + 1}
+                  </h3>
+                  {hasValues && (
+                    <button
+                      type="button"
+                      onClick={() => handleClearSlot(idx)}
+                      className="min-h-[52px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#FEF2F2] text-[#C0261C] border border-[#FCA5A5] font-bold text-[0.9rem] flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Remove</span>
+                    </button>
+                  )}
+                </div>
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="trusted-safeword"
-              className="block font-bold text-[#0F1F2E]"
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor={`trusted-name-${idx}`}
+                      className="block font-bold text-[#0F1F2E]"
+                    >
+                      Name
+                    </label>
+                    <input
+                      id={`trusted-name-${idx}`}
+                      type="text"
+                      value={person.name}
+                      onChange={(e) => updateSlot(idx, "name", e.target.value)}
+                      placeholder="Example: Meera"
+                      className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-white px-4 py-2.5 text-[#0F1F2E]"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor={`trusted-phone-${idx}`}
+                      className="block font-bold text-[#0F1F2E]"
+                    >
+                      Phone number
+                    </label>
+                    <input
+                      id={`trusted-phone-${idx}`}
+                      type="tel"
+                      value={person.phone}
+                      onChange={(e) => updateSlot(idx, "phone", e.target.value)}
+                      placeholder="Example: +91 98..."
+                      className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-white px-4 py-2.5 text-[#0F1F2E]"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor={`trusted-relation-${idx}`}
+                      className="block font-bold text-[#0F1F2E]"
+                    >
+                      Relationship
+                    </label>
+                    <input
+                      id={`trusted-relation-${idx}`}
+                      type="text"
+                      value={person.relationship}
+                      onChange={(e) =>
+                        updateSlot(idx, "relationship", e.target.value)
+                      }
+                      placeholder="Example: Daughter, Son, Friend"
+                      className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-white px-4 py-2.5 text-[#0F1F2E]"
+                    />
+                  </div>
+                </div>
+
+                {telHref && (
+                  <a
+                    href={telHref}
+                    className="inline-flex min-h-[52px] px-5 py-2.5 rounded-xl bg-[#0B6E4F] hover:bg-[#08533B] text-white font-bold items-center justify-center gap-2 transition-colors"
+                  >
+                    <PhoneIcon className="w-5 h-5 shrink-0" />
+                    <span>
+                      Test call {person.name.trim() || `Person ${idx + 1}`}
+                    </span>
+                  </a>
+                )}
+              </div>
+            );
+          })}
+
+          {hasSensitiveInput && (
+            <p
+              role="status"
+              className="rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-[#0F1F2E] font-bold"
             >
-              Our family safe word (optional)
-            </label>
-            <input
-              id="trusted-safeword"
-              type="text"
-              value={contact.safeWord}
-              onChange={(e) =>
-                setContact((prev) => ({ ...prev, safeWord: e.target.value }))
-              }
-              placeholder="A secret word only your family knows"
-              className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-[#F8FAFC] px-4 py-2.5 text-[#0F1F2E]"
-            />
-          </div>
+              Never enter OTP, PIN, card, or Aadhaar numbers here.
+            </p>
+          )}
 
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button
-              type="submit"
-              className="min-h-[54px] px-5 py-3 rounded-xl bg-[#0B4F9E] hover:bg-[#093C7A] text-white font-bold cursor-pointer transition-colors"
-            >
-              Save on this phone
-            </button>
-
-            {telHref && (
-              <a
-                href={telHref}
-                className="min-h-[54px] px-5 py-3 rounded-xl bg-[#0B6E4F] hover:bg-[#08533B] text-white font-bold flex items-center justify-center gap-2 transition-colors"
-              >
-                <PhoneIcon className="w-5 h-5 shrink-0" />
-                <span>
-                  Test call {contact.name.trim() || "trusted person"}
-                </span>
-              </a>
-            )}
-          </div>
+          <button
+            type="submit"
+            className="w-full sm:w-auto min-h-[54px] px-6 py-3 rounded-xl bg-[#0B4F9E] hover:bg-[#093C7A] text-white font-bold cursor-pointer transition-colors"
+          >
+            Save trusted people on this phone
+          </button>
 
           {savedNotice && (
             <p className="font-bold text-[#1B6E3C]" role="status">
@@ -143,16 +239,16 @@ export function Family() {
         </form>
       </section>
 
-      {/* Family safe word */}
+      {/* Family safe word tip (not stored) */}
       <section className="rounded-2xl border border-[#D8E1EA] bg-white p-5 sm:p-6 space-y-3">
         <h2 className="text-[24px] font-bold tracking-tight text-[#0F1F2E]">
-          {FAMILY_COPY.safeWordTitle}
+          {FAMILY_ALERT_COPY.safeWordTitle}
         </h2>
         <p className="text-[#0F1F2E] leading-relaxed">
           {FAMILY_COPY.safeWordBody}
         </p>
         <p className="font-bold text-[#0F1F2E] leading-relaxed">
-          {FAMILY_COPY.safeWordExtra}
+          {FAMILY_ALERT_COPY.safeWordTip}
         </p>
       </section>
 

@@ -66,6 +66,17 @@ export function maskSensitiveData(input: string): MaskResult {
     }
   );
 
+  // Mask explicit password or passcode values (e.g. "password is xyz" or "password: 1234")
+  const passwordValueRegex =
+    /\b(password|passcode)\b(\s*(?:is|:|=)\s*)([^\s,;]+)/gi;
+  maskedText = maskedText.replace(
+    passwordValueRegex,
+    (_full, keyword: string, sep: string) => {
+      didMask = true;
+      return `${keyword}${sep}[HIDDEN PASSWORD]`;
+    }
+  );
+
   return { maskedText, didMask };
 }
 

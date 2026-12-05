@@ -11,11 +11,13 @@ import {
 import { stopSpeaking } from "./lib/speech";
 import { CheckScreen } from "./screens/CheckScreen";
 import { Emergency } from "./screens/Emergency";
+import { EvidenceNoteScreen } from "./screens/EvidenceNote";
 import { Family } from "./screens/Family";
 import { History } from "./screens/History";
 import { Home } from "./screens/Home";
 import { Learn } from "./screens/Learn";
 import { LiveCall } from "./screens/LiveCall";
+import { RealCompanyScreen } from "./screens/RealCompany";
 import type { CheckResult, HistoryItem, Screen, TextSize } from "./types";
 
 export default function App() {
@@ -75,9 +77,19 @@ export default function App() {
           />
         )}
         {screen === "live" && (
-          <LiveCall onCheckCompleted={handleCheckCompleted} />
+          <LiveCall
+            onCheckCompleted={handleCheckCompleted}
+            onNavigate={navigateTo}
+          />
         )}
-        {screen === "emergency" && <Emergency />}
+        {screen === "emergency" && (
+          <Emergency
+            onOpenEvidence={() => navigateTo("evidence")}
+            onManageTrusted={() => navigateTo("family")}
+          />
+        )}
+        {screen === "real-company" && <RealCompanyScreen />}
+        {screen === "evidence" && <EvidenceNoteScreen />}
         {screen === "learn" && <Learn />}
         {screen === "history" && (
           <History

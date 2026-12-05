@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ClipboardList, ExternalLink, MessageSquare } from "lucide-react";
 import {
   CHECK_SCREEN_COPY,
+  FAMILY_ALERT_COPY,
   FIVE_SAFETY_RULES,
   HELPLINE_NUMBER,
   RESULT_COPY,
@@ -13,7 +14,6 @@ import {
   speakIndianEnglish,
   stopSpeaking,
 } from "../lib/speech";
-import { loadTrustedContact, sanitizeTelHref } from "../lib/trustedContact";
 import type { CheckResult, Tactic, TacticMatch, Verdict } from "../types";
 import {
   CheckIcon,
@@ -27,6 +27,7 @@ import {
   WarningTriangleIcon,
 } from "./Icons";
 import { RiskMeter } from "./RiskMeter";
+import { TrustedPeopleCard } from "./TrustedPeopleCard";
 
 interface ResultCardProps {
   result: CheckResult;
@@ -35,6 +36,8 @@ interface ResultCardProps {
   checkedImageName?: string;
   didMaskSensitive?: boolean;
   onCheckAnother: () => void;
+  onOpenRecovery?: () => void;
+  onManageTrusted?: () => void;
 }
 
 interface TextSegment {
@@ -157,6 +160,8 @@ export function ResultCard({
   checkedImageName,
   didMaskSensitive,
   onCheckAnother,
+  onOpenRecovery,
+  onManageTrusted,
 }: ResultCardProps) {
   const [copiedNotice, setCopiedNotice] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -175,10 +180,11 @@ export function ResultCard({
     result.already_paid_or_shared;
 
   const segments = splitHighlightedSegments(originalText, result.tactics);
+  const urgentFamilyMessage = FAMILY_ALERT_COPY.message;
 
   async function copyFamilyMessage() {
     try {
-      await navigator.clipboard.writeText(result.family_message);
+      await navigator.clipboard.writeText(urgentFamilyMessage);
       setCopiedNotice(true);
       window.setTimeout(() => setCopiedNotice(false), 4000);
     } catch {
@@ -190,8 +196,8 @@ export function ResultCard({
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share({
-          title: "Scam Check Warning",
-          text: result.family_message,
+          title: "Urgent Scam Alert",
+          text: urgentFamilyMessage,
         });
         return;
       } catch (err) {
@@ -248,8 +254,9 @@ export function ResultCard({
   }
 
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(
-    result.family_message
+    urgentFamilyMessage
   )}`;
+  const smsHref = `sms:?body=${encodeURIComponent(urgentFamilyMessage)}`;
 
   return (
     <section aria-live="polite" className="space-y-5 animate-result-fade">
@@ -324,6 +331,24 @@ export function ResultCard({
           <p className="text-[#0F1F2E] leading-relaxed">{result.headline}</p>
         </div>
       </div>
+
+      {/* Direct Fraud Recovery Tracker launch on SCAM results (or if money/OTP shared) */}
+      {(result.verdict === "SCAM" || result.already_paid_or_shared) &&
+        onOpenRecovery && (
+          <div className="rounded-2xl border-2 border-[#C0261C] bg-[#FEF2F2] p-5 space-y-3">
+            <p className="font-bold text-[#0F1F2E]">
+              Already shared an OTP, clicked a link, or sent money?
+            </p>
+            <button
+              type="button"
+              onClick={onOpenRecovery}
+              className="w-full min-h-[56px] px-5 py-3 rounded-xl bg-[#C0261C] hover:bg-[#991B1B] text-white font-bold flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
+            >
+              <ClipboardList className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span>Open Fraud Recovery Tracker</span>
+            </button>
+          </div>
+        )}
 
       {/* Risk Level Card */}
       <RiskMeter score={result.risk_score} />
@@ -432,65 +457,58 @@ export function ResultCard({
         </div>
       )}
 
-      {/* Action & Family Warning Card */}
-      <div className="rounded-2xl border border-[#D8E1EA] bg-white p-5 sm:p-6 space-y-4">
-        {showCall1930 && (() => {
-          const trusted = loadTrustedContact();
-          const trustedTel = sanitizeTelHref(trusted.phone);
-          return (
-            <div className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <a
-                  href={`tel:${HELPLINE_NUMBER}`}
-                  className="min-h-[56px] px-5 py-3 rounded-xl bg-[#0B6E4F] hover:bg-[#08533B] text-white font-bold flex items-center justify-center gap-2.5 transition-colors"
-                >
-                  <PhoneIcon className="w-5 h-5 shrink-0" />
-                  <span>Call 1930 now</span>
-                </a>
+      {/* Call someone you trust (up to 2 saved contacts) */}
+      <TrustedPeopleCard onManageTrusted={onManageTrusted} />
 
-                <a
-                  href="https://cybercrime.gov.in"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[56px] px-5 py-3 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center justify-center gap-2 transition-colors"
-                >
-                  <span>Report online at cybercrime.gov.in</span>
-                  <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </a>
-              </div>
+      {/* 1930 Action + Send Family Alert (on every result) */}
+      <div className="rounded-2xl border border-[#D8E1EA] bg-white p-5 sm:p-6 space-y-5">
+        {showCall1930 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <a
+              href={`tel:${HELPLINE_NUMBER}`}
+              className="min-h-[56px] px-5 py-3 rounded-xl bg-[#0B6E4F] hover:bg-[#08533B] text-white font-bold flex items-center justify-center gap-2.5 transition-colors"
+            >
+              <PhoneIcon className="w-5 h-5 shrink-0" />
+              <span>Call 1930 now</span>
+            </a>
 
-              {trustedTel && (
-                <a
-                  href={trustedTel}
-                  className="w-full min-h-[56px] px-5 py-3 rounded-xl bg-[#0B4F9E] hover:bg-[#093C7A] text-white font-bold flex items-center justify-center gap-2.5 transition-colors"
-                >
-                  <PhoneIcon className="w-5 h-5 shrink-0" />
-                  <span>
-                    Call {trusted.name.trim() || "your trusted person"} now
-                  </span>
-                </a>
-              )}
-            </div>
-          );
-        })()}
+            <a
+              href="https://cybercrime.gov.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[56px] px-5 py-3 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center justify-center gap-2 transition-colors"
+            >
+              <span>Report online at cybercrime.gov.in</span>
+              <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </a>
+          </div>
+        )}
 
-        <div className="space-y-3 pt-1">
-          <p className="font-bold text-[#0F1F2E]">
-            {RESULT_COPY.warnYourFamily}
-          </p>
-          <p className="rounded-xl bg-[#F8FAFC] border border-[#D8E1EA] p-4 text-[#0F1F2E] leading-relaxed">
-            {result.family_message}
+        <div className="space-y-3">
+          <h3 className="text-[22px] font-bold tracking-tight text-[#0F1F2E]">
+            {FAMILY_ALERT_COPY.title}
+          </h3>
+          <p className="rounded-xl bg-[#FEF2F2] border border-[#FCA5A5] p-4 text-[#0F1F2E] leading-relaxed">
+            {urgentFamilyMessage}
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <a
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[54px] px-4 py-3 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center justify-center gap-2 transition-colors"
+              className="min-h-[54px] px-4 py-3 rounded-xl bg-[#0B6E4F] hover:bg-[#08533B] text-white font-bold flex items-center justify-center gap-2 transition-colors"
             >
               <ShareIcon className="w-5 h-5 shrink-0" />
-              <span>Send warning to family</span>
+              <span>{RESULT_COPY.sendWhatsApp}</span>
+            </a>
+
+            <a
+              href={smsHref}
+              className="min-h-[54px] px-4 py-3 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center justify-center gap-2 transition-colors"
+            >
+              <MessageSquare className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span>{RESULT_COPY.sendSms}</span>
             </a>
 
             <button
@@ -503,7 +521,7 @@ export function ResultCard({
               ) : (
                 <CopyIcon className="w-5 h-5 shrink-0" />
               )}
-              <span>Copy message</span>
+              <span>{RESULT_COPY.copy}</span>
             </button>
 
             <button
@@ -521,6 +539,16 @@ export function ResultCard({
               {RESULT_COPY.familyCopied}
             </p>
           )}
+        </div>
+
+        {/* Family safe word tip card */}
+        <div className="rounded-xl border border-[#D8E1EA] bg-[#F8FAFC] p-4 space-y-1">
+          <p className="font-bold text-[#0F1F2E]">
+            {FAMILY_ALERT_COPY.safeWordTitle}
+          </p>
+          <p className="text-[#0F1F2E] leading-relaxed">
+            {FAMILY_ALERT_COPY.safeWordTip}
+          </p>
         </div>
 
         <p className="text-[0.85rem] text-[#334155]">

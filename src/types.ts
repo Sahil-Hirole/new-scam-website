@@ -40,6 +40,8 @@ export type Screen =
   | "check"
   | "live"
   | "emergency"
+  | "real-company"
+  | "evidence"
   | "learn"
   | "history"
   | "family";
@@ -82,3 +84,41 @@ export interface ComplaintAnswers {
   howContacted: string;
   transactionId: string;
 }
+
+export interface TrustedPerson {
+  id: string;
+  name: string;
+  phone: string;
+  relationship: string;
+}
+
+export interface EvidenceNote {
+  dateTime: string;
+  callerNumber: string;
+  messageOrLink: string;
+  whatClaimed: string;
+  amount: string;
+  transactionId: string;
+  bankOrUpiApp: string;
+  whatIDid: string;
+  updatedAt?: string;
+}
+
+export interface RecoveryStep {
+  id: string;
+  number: number;
+  title: string;
+  explanation: string;
+  script?: string;
+  telNumber?: string;
+  portalUrl?: string;
+  portalLabel?: string;
+  opensEvidence?: boolean;
+}
+
+export interface CompanyChoice {
+  id: string;
+  label: string;
+  description: string;
+}
+

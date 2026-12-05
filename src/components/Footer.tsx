@@ -50,6 +50,20 @@ export function Footer({ onNavigate }: FooterProps) {
             </button>
             <button
               type="button"
+              onClick={() => onNavigate("real-company")}
+              className="min-h-[52px] text-[#0B4F9E] font-bold hover:underline cursor-pointer"
+            >
+              Call the real company
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate("evidence")}
+              className="min-h-[52px] text-[#0B4F9E] font-bold hover:underline cursor-pointer"
+            >
+              Save scam details
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigate("learn")}
               className="min-h-[52px] text-[#0B4F9E] font-bold hover:underline cursor-pointer"
             >
@@ -60,7 +74,7 @@ export function Footer({ onNavigate }: FooterProps) {
               onClick={() => onNavigate("family")}
               className="min-h-[52px] text-[#0B4F9E] font-bold hover:underline cursor-pointer"
             >
-              Protect your family
+              Trusted people
             </button>
           </div>
         )}

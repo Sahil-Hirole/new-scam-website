@@ -2,10 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, ClipboardEvent, FormEvent } from "react";
 import {
   AlertTriangle,
+  BookOpen,
+  Building2,
   Camera,
   Check,
   Clock,
   EyeOff,
+  FileText,
   IndianRupee,
   KeyRound,
   Link2,
@@ -21,6 +24,7 @@ import {
   Smartphone,
   Video,
 } from "lucide-react";
+import { CallCoachPanel } from "../components/CallCoachPanel";
 import {
   PhoneIcon,
   ShieldXIcon,
@@ -43,7 +47,7 @@ import {
   speakIndianEnglish,
   stopSpeaking,
 } from "../lib/speech";
-import { loadTrustedContact, sanitizeTelHref } from "../lib/trustedContact";
+import { loadPrimaryTrustedPerson, sanitizeTelHref } from "../lib/trustedContact";
 import type { CheckResult, Screen } from "../types";
 
 interface CheckScreenProps {
@@ -491,13 +495,15 @@ export function CheckScreen({
         checkedImageName={checkedImageName}
         didMaskSensitive={didMaskNotice}
         onCheckAnother={handleReset}
+        onOpenRecovery={onNavigate ? () => onNavigate("emergency") : undefined}
+        onManageTrusted={onNavigate ? () => onNavigate("family") : undefined}
       />
     );
   }
 
   if (showFullScreenChecklistAlert) {
-    const trusted = loadTrustedContact();
-    const trustedTel = sanitizeTelHref(trusted.phone);
+    const trusted = loadPrimaryTrustedPerson();
+    const trustedTel = trusted ? sanitizeTelHref(trusted.phone) : "";
 
     return (
       <section
@@ -538,7 +544,7 @@ export function CheckScreen({
             <span>{LIVE_CALL_COPY.call1930Label}</span>
           </a>
 
-          {trustedTel && (
+          {trusted && trustedTel && (
             <a
               href={trustedTel}
               className="w-full min-h-[56px] px-5 py-3 rounded-xl bg-[#0B2545] hover:bg-[#133866] text-white border-2 border-white font-bold flex items-center justify-center gap-2.5 transition-colors"
@@ -549,6 +555,8 @@ export function CheckScreen({
               </span>
             </a>
           )}
+
+          <CallCoachPanel variant="on-red" />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
@@ -642,46 +650,88 @@ export function CheckScreen({
           </p>
         </div>
 
-        {/* Quick urgent actions above the fold */}
+        {/* Clear Home Menu */}
         {showHeroAndUrgentActions && onNavigate && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate("live")}
-              className="min-h-[64px] px-4 py-3 rounded-xl bg-[#0B2545] hover:bg-[#133866] text-white font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
-            >
-              <span className="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-                <PhoneCall className="w-5 h-5" aria-hidden="true" />
-              </span>
-              <span className="leading-snug">I’m on a call right now</span>
-            </button>
+          <nav aria-label="Home quick menu" className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  const prefersReduced = window.matchMedia?.(
+                    "(prefers-reduced-motion: reduce)"
+                  ).matches;
+                  textareaRef.current?.scrollIntoView({
+                    behavior: prefersReduced ? "auto" : "smooth",
+                    block: "center",
+                  });
+                  textareaRef.current?.focus();
+                }}
+                className="min-h-[64px] px-4 py-3 rounded-xl bg-white hover:bg-[#EFF6FF] text-[#0F1F2E] border-2 border-[#0B4F9E] font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
+              >
+                <span className="w-10 h-10 rounded-lg bg-[#DBEAFE] text-[#0B4F9E] flex items-center justify-center shrink-0">
+                  <ShieldAlert className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <span className="leading-snug">Check a call or message</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => textareaRef.current?.focus()}
-              className="min-h-[64px] px-4 py-3 rounded-xl bg-white hover:bg-[#EFF6FF] text-[#0F1F2E] border-2 border-[#0B4F9E] font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
-            >
-              <span className="w-10 h-10 rounded-lg bg-[#DBEAFE] text-[#0B4F9E] flex items-center justify-center shrink-0">
-                <ShieldAlert className="w-5 h-5" aria-hidden="true" />
-              </span>
-              <span className="leading-snug">
-                Check a message, link or screenshot
-              </span>
-            </button>
+              <button
+                type="button"
+                onClick={() => onNavigate("emergency")}
+                className="min-h-[64px] px-4 py-3 rounded-xl bg-[#C0261C] hover:bg-[#991B1B] text-white font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
+              >
+                <span className="w-10 h-10 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <span className="leading-snug">
+                  I already sent money or shared an OTP
+                </span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => onNavigate("emergency")}
-              className="min-h-[64px] px-4 py-3 rounded-xl bg-[#C0261C] hover:bg-[#991B1B] text-white font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
-            >
-              <span className="w-10 h-10 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-5 h-5" aria-hidden="true" />
-              </span>
-              <span className="leading-snug">
-                I already shared an OTP or sent money
-              </span>
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => onNavigate("live")}
+                className="min-h-[64px] px-4 py-3 rounded-xl bg-[#0B2545] hover:bg-[#133866] text-white font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
+              >
+                <span className="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                  <PhoneCall className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <span className="leading-snug">I’m on a call right now</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate("real-company")}
+                className="min-h-[64px] px-4 py-3 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
+              >
+                <span className="w-10 h-10 rounded-lg bg-[#F4F7F9] text-[#0B2545] flex items-center justify-center shrink-0">
+                  <Building2 className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <span className="leading-snug">Call the real company</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate("evidence")}
+                className="min-h-[64px] px-4 py-3 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
+              >
+                <span className="w-10 h-10 rounded-lg bg-[#F4F7F9] text-[#0B2545] flex items-center justify-center shrink-0">
+                  <FileText className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <span className="leading-snug">Save scam details</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate("learn")}
+                className="min-h-[64px] px-4 py-3 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
+              >
+                <span className="w-10 h-10 rounded-lg bg-[#F4F7F9] text-[#0B6E4F] flex items-center justify-center shrink-0">
+                  <BookOpen className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <span className="leading-snug">Learn</span>
+              </button>
+            </div>
+          </nav>
         )}
       </section>
 
@@ -982,6 +1032,10 @@ export function CheckScreen({
               </p>
             </div>
           )}
+
+          <div className="pt-1">
+            <CallCoachPanel />
+          </div>
         </div>
       </form>
     </div>
