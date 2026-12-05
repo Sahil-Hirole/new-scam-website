@@ -118,25 +118,25 @@ const BANNER_STYLE: Record<
   }
 > = {
   SCAM: {
-    title: "THIS IS A SCAM",
+    title: "SCAM",
     cardBg: "bg-[#FEF2F2]",
     cardBorder: "border-[#FCA5A5]",
     badgeBg: "bg-[#DC2626]",
-    titleColor: "text-[#0F1F2E]",
+    titleColor: "text-[#C0261C]",
   },
   SUSPICIOUS: {
-    title: "SUSPICIOUS — BE CAREFUL",
+    title: "SUSPICIOUS",
     cardBg: "bg-[#FFFBEB]",
     cardBorder: "border-[#FCD34D]",
     badgeBg: "bg-[#D97706]",
-    titleColor: "text-[#0F1F2E]",
+    titleColor: "text-[#A65A00]",
   },
   LOOKS_SAFE: {
     title: "NO SCAM SIGNS",
     cardBg: "bg-[#F0FDF4]",
     cardBorder: "border-[#86EFAC]",
     badgeBg: "bg-[#16A34A]",
-    titleColor: "text-[#0F1F2E]",
+    titleColor: "text-[#1B6E3C]",
   },
 };
 

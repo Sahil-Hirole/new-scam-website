@@ -20,7 +20,7 @@ export const HELPLINE_NUMBER = "1930";
 export const CYBERCRIME_PORTAL = "cybercrime.gov.in";
 
 export const FOOTER_TEXT_PREFIX =
-  "Scam Check gives guidance, not a legal verdict. If you lost money, call ";
+  "Fraud Shield gives guidance, not a legal verdict. If you lost money, call ";
 export const FOOTER_TEXT_SUFFIX = " now.";
 
 export const HOME_COPY = {
@@ -45,7 +45,7 @@ export const CHECK_SCREEN_COPY = {
   screenshotButton: "Add screenshot",
   linkLabel: "Check a link",
   linkPlaceholder: "Example: http://hdfc-kyc-update.xyz",
-  linkSafeNote1: "We look at the link text. We do not open it or check it live.",
+  linkSafeNote1: "We do not open the link. We only check the link text.",
   linkSafeNote2: "Opening unknown links is the risk.",
   submitButton: "Check now",
   loadingText: "Checking. Please do not send any money while we check.",
@@ -82,7 +82,7 @@ export const SAMPLE_MESSAGES: SampleMessage[] = [
   },
   {
     id: "real-debit",
-    label: "Real bank debit alert",
+    label: "Real bank alert",
     text: "Rs 1,250 debited from your account ending 4821 on 05 Dec at 10:12 AM at Big Bazaar. If you did not make this payment, call the number on the back of your card.",
   },
 ];

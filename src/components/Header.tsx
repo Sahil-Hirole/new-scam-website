@@ -21,9 +21,9 @@ const NAV_TABS: NavTab[] = [
   { id: "home", label: "Checker" },
   { id: "live", label: "Live call" },
   { id: "emergency", label: "Emergency" },
-  { id: "learn", label: "Learn scams" },
+  { id: "learn", label: "Learn" },
   { id: "family", label: "Family" },
-  { id: "history", label: "Past checks" },
+  { id: "history", label: "My past checks" },
 ];
 
 export function Header({

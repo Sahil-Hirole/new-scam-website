@@ -13,6 +13,7 @@ import {
   Lock,
   Mic,
   MicOff,
+  Package,
   PhoneCall,
   RotateCcw,
   ShieldAlert,
@@ -20,15 +21,29 @@ import {
   Smartphone,
   Video,
 } from "lucide-react";
+import {
+  PhoneIcon,
+  ShieldXIcon,
+  SpeakerIcon,
+  StopSquareIcon,
+} from "../components/Icons";
 import { ResultCard } from "../components/ResultCard";
 import {
   CHECK_SCREEN_COPY,
+  HELPLINE_NUMBER,
+  LIVE_CALL_COPY,
   MAX_SCREENSHOT_BYTES,
   SAMPLE_MESSAGES,
 } from "../constants";
 import { analyzePossibleScam } from "../lib/gemini";
 import { analyzeUrlSignals, maskSensitiveData } from "../lib/rules";
-import { isSpeechRecognitionSupported } from "../lib/speech";
+import {
+  isSpeechRecognitionSupported,
+  isSpeechSynthesisSupported,
+  speakIndianEnglish,
+  stopSpeaking,
+} from "../lib/speech";
+import { loadTrustedContact, sanitizeTelHref } from "../lib/trustedContact";
 import type { CheckResult, Screen } from "../types";
 
 interface CheckScreenProps {
@@ -61,7 +76,15 @@ interface WarningSignOption {
   label: string;
   weight: number;
   phraseToAppend: string;
-  icon: "arrest" | "video" | "secret" | "money" | "otp" | "deadline" | "app";
+  icon:
+    | "arrest"
+    | "video"
+    | "secret"
+    | "money"
+    | "otp"
+    | "deadline"
+    | "app"
+    | "parcel";
 }
 
 const WARNING_SIGNS: WarningSignOption[] = [
@@ -102,18 +125,26 @@ const WARNING_SIGNS: WarningSignOption[] = [
     icon: "otp",
   },
   {
+    id: "app",
+    label: "They want me to install an app or share my screen",
+    weight: 35,
+    phraseToAppend: "They want me to install an app and share my screen.",
+    icon: "app",
+  },
+  {
     id: "deadline",
-    label: "They are rushing me with a deadline",
+    label: "They gave me a deadline",
     weight: 15,
-    phraseToAppend: "They are rushing me to pay immediately today.",
+    phraseToAppend: "They gave me an urgent deadline to pay today.",
     icon: "deadline",
   },
   {
-    id: "app",
-    label: "They asked me to install an app or share my screen",
-    weight: 35,
-    phraseToAppend: "They asked me to install an app and share my screen.",
-    icon: "app",
+    id: "parcel",
+    label: "They say a parcel or account has a problem",
+    weight: 30,
+    phraseToAppend:
+      "They say a parcel with drugs or my bank account has a problem.",
+    icon: "parcel",
   },
 ];
 
@@ -133,6 +164,8 @@ function WarningIcon({ kind }: { kind: WarningSignOption["icon"] }) {
       return <Clock className="w-5 h-5 shrink-0" aria-hidden="true" />;
     case "app":
       return <Smartphone className="w-5 h-5 shrink-0" aria-hidden="true" />;
+    case "parcel":
+      return <Package className="w-5 h-5 shrink-0" aria-hidden="true" />;
   }
 }
 
@@ -164,12 +197,18 @@ export function CheckScreen({
   const [messageText, setMessageText] = useState("");
   const [linkText, setLinkText] = useState("");
   const [selectedSigns, setSelectedSigns] = useState<string[]>([]);
+  const [dismissedChecklistAlert, setDismissedChecklistAlert] = useState(false);
+
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
   const [imagePreviewError, setImagePreviewError] = useState<string | null>(null);
 
   const [isListening, setIsListening] = useState(false);
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
+  const [isAlertSpeaking, setIsAlertSpeaking] = useState(false);
+  const [alertSpeechNotice, setAlertSpeechNotice] = useState<string | null>(
+    null
+  );
 
   const [isChecking, setIsChecking] = useState(false);
   const [result, setResult] = useState<CheckResult | null>(null);
@@ -184,6 +223,7 @@ export function CheckScreen({
 
   useEffect(() => {
     return () => {
+      stopSpeaking();
       try {
         recognitionRef.current?.stop();
       } catch {
@@ -215,6 +255,10 @@ export function CheckScreen({
     return Math.min(100, sum);
   }, [selectedSigns]);
 
+  const showFullScreenChecklistAlert =
+    !dismissedChecklistAlert &&
+    (selectedSigns.length >= 3 || tappedRiskScore >= 70);
+
   const hasAnyInput = Boolean(
     messageText.trim() ||
       linkText.trim() ||
@@ -223,9 +267,42 @@ export function CheckScreen({
   );
 
   function toggleSign(id: string) {
-    setSelectedSigns((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    setSelectedSigns((prev) => {
+      const exists = prev.includes(id);
+      const next = exists
+        ? prev.filter((item) => item !== id)
+        : [...prev, id];
+      if (!exists) {
+        setDismissedChecklistAlert(false);
+      }
+      return next;
+    });
+  }
+
+  function handleReadAlertAloud() {
+    if (!isSpeechSynthesisSupported()) {
+      setAlertSpeechNotice(
+        "Read aloud is not available on this phone. Please follow the 4 steps above."
+      );
+      return;
+    }
+    setAlertSpeechNotice(null);
+    const ok = speakIndianEnglish(
+      LIVE_CALL_COPY.alertReadAloudText,
+      () => setIsAlertSpeaking(true),
+      () => setIsAlertSpeaking(false),
+      () => {
+        setIsAlertSpeaking(false);
+        setAlertSpeechNotice(
+          "Could not play voice on this phone. Please follow the 4 steps above."
+        );
+      }
     );
+    if (!ok) {
+      setAlertSpeechNotice(
+        "Read aloud is not available on this phone. Please follow the 4 steps above."
+      );
+    }
   }
 
   function handleToggleVoice() {
@@ -339,6 +416,7 @@ export function CheckScreen({
     setMessageText("");
     setLinkText("");
     setSelectedSigns([]);
+    setDismissedChecklistAlert(false);
     setSpeechNotice(null);
     handleRemoveImage();
   }
@@ -417,20 +495,131 @@ export function CheckScreen({
     );
   }
 
+  if (showFullScreenChecklistAlert) {
+    const trusted = loadTrustedContact();
+    const trustedTel = sanitizeTelHref(trusted.phone);
+
+    return (
+      <section
+        role="alert"
+        aria-live="assertive"
+        className="rounded-2xl bg-[#C0261C] text-white p-6 space-y-6 border-2 border-[#0F1F2E]"
+      >
+        <div className="space-y-3">
+          <ShieldXIcon className="w-16 h-16 text-white" />
+          <h1 className="text-[48px] sm:text-[60px] font-bold leading-none tracking-tight">
+            {LIVE_CALL_COPY.alertTitle}
+          </h1>
+          <p className="text-[26px] font-bold leading-tight">
+            {LIVE_CALL_COPY.alertSubtitle}
+          </p>
+        </div>
+
+        <ol className="space-y-3">
+          {LIVE_CALL_COPY.alertSteps.map((step, i) => (
+            <li
+              key={i}
+              className="rounded-xl bg-black/25 px-4 py-3.5 flex items-center gap-3 text-[1.2rem] font-bold"
+            >
+              <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#C0261C] flex items-center justify-center tabular-nums">
+                {i + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="space-y-3 pt-1">
+          <a
+            href={`tel:${HELPLINE_NUMBER}`}
+            className="w-full min-h-[64px] px-6 py-4 rounded-xl bg-white hover:bg-[#F4F7F9] text-[#C0261C] text-[1.25rem] font-bold flex items-center justify-center gap-3 animate-alert-ring transition-colors"
+          >
+            <PhoneIcon className="w-7 h-7 shrink-0" />
+            <span>{LIVE_CALL_COPY.call1930Label}</span>
+          </a>
+
+          {trustedTel && (
+            <a
+              href={trustedTel}
+              className="w-full min-h-[56px] px-5 py-3 rounded-xl bg-[#0B2545] hover:bg-[#133866] text-white border-2 border-white font-bold flex items-center justify-center gap-2.5 transition-colors"
+            >
+              <PhoneIcon className="w-6 h-6 shrink-0" />
+              <span>
+                Call {trusted.name.trim() || "trusted family member"}
+              </span>
+            </a>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={handleReadAlertAloud}
+              className="min-h-[56px] px-5 py-3 rounded-xl bg-black/25 hover:bg-black/40 text-white border-2 border-white font-bold flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
+            >
+              <SpeakerIcon className="w-6 h-6 shrink-0" />
+              <span>{LIVE_CALL_COPY.readAloudLabel}</span>
+            </button>
+
+            {isAlertSpeaking ? (
+              <button
+                type="button"
+                onClick={() => {
+                  stopSpeaking();
+                  setIsAlertSpeaking(false);
+                }}
+                className="min-h-[56px] px-5 py-3 rounded-xl bg-white text-[#0F1F2E] font-bold flex items-center justify-center gap-2.5 cursor-pointer"
+              >
+                <StopSquareIcon className="w-5 h-5 shrink-0" />
+                <span>Stop reading</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  stopSpeaking();
+                  setIsAlertSpeaking(false);
+                  setDismissedChecklistAlert(true);
+                }}
+                className="min-h-[56px] px-5 py-3 rounded-xl bg-black/25 hover:bg-black/40 text-white border-2 border-white font-bold cursor-pointer transition-colors"
+              >
+                Tell us more
+              </button>
+            )}
+          </div>
+
+          {alertSpeechNotice && (
+            <p className="rounded-xl bg-white text-[#0F1F2E] px-4 py-3 font-bold">
+              {alertSpeechNotice}
+            </p>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            stopSpeaking();
+            setIsAlertSpeaking(false);
+            handleClearAll();
+          }}
+          className="w-full min-h-[52px] px-4 py-2.5 rounded-xl bg-transparent hover:bg-black/20 text-white border-2 border-white/70 font-bold cursor-pointer"
+        >
+          Clear signs and go back
+        </button>
+      </section>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      {/* Attractive Hero Section */}
+      {/* Hero Section */}
       <section className="rounded-2xl border border-[#D8E1EA] bg-gradient-to-br from-white via-[#F8FAFC] to-[#EEF6FF] p-5 sm:p-7 space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
             <h1 className="text-[30px] sm:text-[38px] font-bold tracking-tight text-[#0F1F2E] leading-tight">
-              {showHeroAndUrgentActions
-                ? "Spot a scam in seconds"
-                : CHECK_SCREEN_COPY.title}
+              Is this a scam?
             </h1>
             <p className="text-[#334155] leading-relaxed">
-              Got a scary call, message, or link? Check it here before paying or
-              sharing anything. Free and private.
+              Check a call, message or link. It’s free and private.
             </p>
           </div>
           <div
@@ -483,9 +672,9 @@ export function CheckScreen({
             <button
               type="button"
               onClick={() => onNavigate("emergency")}
-              className="min-h-[64px] px-4 py-3 rounded-xl bg-white hover:bg-[#FEF2F2] text-[#C0261C] border-2 border-[#C0261C] font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
+              className="min-h-[64px] px-4 py-3 rounded-xl bg-[#C0261C] hover:bg-[#991B1B] text-white font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
             >
-              <span className="w-10 h-10 rounded-lg bg-[#FEE2E2] text-[#C0261C] flex items-center justify-center shrink-0">
+              <span className="w-10 h-10 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5" aria-hidden="true" />
               </span>
               <span className="leading-snug">
@@ -626,7 +815,7 @@ export function CheckScreen({
             </p>
           )}
 
-          {/* Check a link + Live link text signal preview */}
+          {/* Check a link */}
           <div className="space-y-2 pt-1">
             <label
               htmlFor="scam-link-input"
@@ -699,7 +888,7 @@ export function CheckScreen({
             disabled={!hasAnyInput || isChecking}
             className="w-full min-h-[60px] px-6 py-3.5 rounded-xl bg-[#0B4F9E] hover:bg-[#093C7A] disabled:bg-[#CBD5E1] disabled:text-[#475569] disabled:cursor-not-allowed text-white text-[1.1rem] font-bold cursor-pointer transition-colors"
           >
-            {isChecking ? "Checking... this takes a few seconds." : "Check Now"}
+            {isChecking ? CHECK_SCREEN_COPY.loadingText : "Check Now"}
           </button>
 
           {/* Privacy & Learn link */}
@@ -720,7 +909,7 @@ export function CheckScreen({
           </div>
         </div>
 
-        {/* Right column: Tappable Warning Signs Checklist with instant risk preview */}
+        {/* Right column: Tappable Warning Signs Checklist */}
         <div className="lg:col-span-5 space-y-3">
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="font-bold text-[#0F1F2E]">
@@ -742,7 +931,7 @@ export function CheckScreen({
                   type="button"
                   onClick={() => toggleSign(sign.id)}
                   aria-pressed={selected}
-                  className={`w-full min-h-[64px] p-4 rounded-2xl border-2 text-left flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                  className={`w-full min-h-[60px] p-3.5 rounded-2xl border-2 text-left flex items-center justify-between gap-3 cursor-pointer transition-colors ${
                     selected
                       ? "bg-[#EFF6FF] border-[#1D4ED8] text-[#0F1F2E]"
                       : "bg-white border-[#D8E1EA] text-[#0F1F2E] hover:border-[#94A3B8]"
@@ -781,33 +970,15 @@ export function CheckScreen({
           {selectedSigns.length > 0 && (
             <div
               aria-live="polite"
-              className={`rounded-2xl border-2 p-4 space-y-2 ${
-                tappedRiskScore >= 70
-                  ? "bg-[#FEF2F2] border-[#FCA5A5]"
-                  : "bg-[#FFFBEB] border-[#FCD34D]"
-              }`}
+              className="rounded-2xl border-2 border-[#FCD34D] bg-[#FFFBEB] p-4 space-y-2"
             >
               <div className="flex items-center justify-between gap-2 font-bold text-[#0F1F2E]">
-                <span>
-                  {tappedRiskScore >= 70
-                    ? "Strong scam signs — hang up now"
-                    : "Warning signs spotted"}
-                </span>
+                <span>Warning signs spotted</span>
                 <span className="tabular-nums">{tappedRiskScore} / 100</span>
               </div>
               <p className="text-[0.85rem] text-[#0F1F2E]">
                 Tap <strong>Check Now</strong> to get your full step-by-step
-                result, or{" "}
-                {onNavigate && (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate("live")}
-                    className="font-bold underline text-[#0B4F9E] cursor-pointer"
-                  >
-                    open Live Call Help
-                  </button>
-                )}
-                .
+                result, or tick 3 signs if you are on a call right now.
               </p>
             </div>
           )}

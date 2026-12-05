@@ -1,16 +1,41 @@
 import { useState } from "react";
-import { CheckIcon, XIcon } from "../components/Icons";
-import { QUIZ_SCENARIOS, SCAM_GUIDES } from "../constants";
+import {
+  CheckIcon,
+  CopyIcon,
+  ShieldCheckIcon,
+  XIcon,
+} from "../components/Icons";
+import {
+  FAMILY_COPY,
+  FIVE_SAFETY_RULES,
+  QUIZ_SCENARIOS,
+  SCAM_GUIDES,
+} from "../constants";
 
 export function Learn() {
   const [quizAnswers, setQuizAnswers] = useState<
     Record<string, "SCAM" | "SAFE">
   >({});
+  const [copiedFamily, setCopiedFamily] = useState(false);
 
   const answeredCount = Object.keys(quizAnswers).length;
   const correctCount = QUIZ_SCENARIOS.filter(
     (q) => quizAnswers[q.id] === q.answer
   ).length;
+
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
+    FAMILY_COPY.whatsappShareMessage
+  )}`;
+
+  async function handleCopyFamilyTip() {
+    try {
+      await navigator.clipboard.writeText(FAMILY_COPY.whatsappShareMessage);
+      setCopiedFamily(true);
+      window.setTimeout(() => setCopiedFamily(false), 4000);
+    } catch {
+      setCopiedFamily(true);
+    }
+  }
 
   return (
     <div className="space-y-8">
@@ -23,7 +48,7 @@ export function Learn() {
         </p>
       </div>
 
-      {/* Six scam guides in a clean 2-column grid on desktop */}
+      {/* (a) Six scam guides in a clean 2-column grid on desktop */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {SCAM_GUIDES.map((guide) => (
           <article
@@ -53,7 +78,7 @@ export function Learn() {
         ))}
       </div>
 
-      {/* Scam or Not? Quiz */}
+      {/* (b) Scam or Not? Quiz */}
       <section className="space-y-5 pt-4 border-t border-[#D8E1EA]">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="text-[26px] sm:text-[30px] font-bold tracking-tight text-[#0F1F2E]">
@@ -146,6 +171,69 @@ export function Learn() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* (c) Family safe word tip, Share with a parent on WhatsApp, and 5 simple rules */}
+      <section className="space-y-5 pt-4 border-t border-[#D8E1EA]">
+        <div className="rounded-2xl border border-[#D8E1EA] bg-white p-6 space-y-3">
+          <h2 className="text-[24px] font-bold tracking-tight text-[#0F1F2E]">
+            {FAMILY_COPY.safeWordTitle}
+          </h2>
+          <p className="text-[#0F1F2E] leading-relaxed">
+            {FAMILY_COPY.safeWordBody}
+          </p>
+          <p className="font-bold text-[#0F1F2E] leading-relaxed">
+            {FAMILY_COPY.safeWordExtra}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#0B6E69] bg-white p-6 space-y-4">
+          <h2 className="text-[24px] font-bold tracking-tight text-[#0F1F2E]">
+            {FAMILY_COPY.shareTitle}
+          </h2>
+          <p className="rounded-xl bg-[#F4F7F9] border border-[#D8E1EA] p-4 text-[#0F1F2E] leading-relaxed">
+            {FAMILY_COPY.whatsappShareMessage}
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[56px] px-5 py-3 rounded-xl bg-[#0B6E4F] hover:bg-[#08533B] text-white font-bold flex items-center justify-center text-center transition-colors"
+            >
+              {FAMILY_COPY.shareButton}
+            </a>
+
+            <button
+              type="button"
+              onClick={handleCopyFamilyTip}
+              className="min-h-[56px] px-5 py-3 rounded-xl bg-white hover:bg-[#F4F7F9] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
+            >
+              {copiedFamily ? (
+                <CheckIcon className="w-5 h-5 text-[#1B6E3C] shrink-0" />
+              ) : (
+                <CopyIcon className="w-5 h-5 shrink-0" />
+              )}
+              <span>{copiedFamily ? "Message copied" : "Copy message"}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-[#D8E1EA] bg-white p-6 space-y-3">
+          <div className="flex items-center gap-2.5">
+            <ShieldCheckIcon className="w-7 h-7 text-[#0B6E4F] shrink-0" />
+            <h2 className="text-[24px] font-bold tracking-tight text-[#0F1F2E]">
+              {FAMILY_COPY.fiveRulesTitle}
+            </h2>
+          </div>
+          <ol className="space-y-2.5 list-decimal pl-6 text-[#0F1F2E]">
+            {FIVE_SAFETY_RULES.map((rule, index) => (
+              <li key={index} className="leading-relaxed">
+                {rule}
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
     </div>
