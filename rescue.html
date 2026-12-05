@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rescue Plan — Ruko</title>
+    <meta
+      name="description"
+      content="Already shared an OTP or sent money? Follow Ruko's 7-step Fraud Recovery Tracker, complaint writer, and evidence note."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="theme-color" content="#1E1B4B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="page-main">
+      <div class="container">
+        <!-- Rescue Header Banner -->
+        <section class="card card-rescue-banner" aria-labelledby="rescue-title">
+          <h1 id="rescue-title">Rescue Plan: Act calmly, one step at a time</h1>
+          <p style="font-size:1.05rem;">
+            Please do not blame yourself. Scammers trick careful people every day.
+            <strong>Reporting quickly may help stop further loss. We cannot promise to get money back.</strong>
+          </p>
+          <div class="row-wrap">
+            <a href="tel:1930" class="btn btn-safe btn-pulse-1930" style="min-height:60px; font-size:1.15rem;">Call 1930 now</a>
+            <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" class="btn btn-saffron">Open cybercrime.gov.in</a>
+          </div>
+        </section>
+
+        <!-- 7-Step Recovery Tracker -->
+        <section class="section-gap card" aria-labelledby="tracker-title">
+          <div class="progress-ring-wrap" style="justify-content:space-between; margin-bottom:16px;">
+            <div class="row-wrap" style="gap:16px;">
+              <svg class="progress-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="42" stroke="#EDE9FE" stroke-width="10" fill="none" />
+                <circle
+                  id="rescue-ring-fill"
+                  class="progress-ring-fill"
+                  cx="50"
+                  cy="50"
+                  r="42"
+                  stroke="#1E9E6A"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                  fill="none"
+                  stroke-dasharray="264"
+                  stroke-dashoffset="264"
+                />
+              </svg>
+              <div>
+                <h2 id="tracker-title" style="margin:0;">7-Step Fraud Recovery Tracker</h2>
+                <p id="rescue-progress-text" class="tabular-nums" style="margin:4px 0 0; font-weight:800; color:var(--teal-dark);">
+                  0 of 7 done
+                </p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-ruko" data-open-pause="true">RUKO Pause</button>
+          </div>
+
+          <div id="rescue-complete-card" class="card card-mint" hidden style="margin-bottom:16px;">
+            <div class="row-wrap" style="gap:14px;">
+              <span id="rescue-happy-owl"></span>
+              <div>
+                <h3>You did everything right.</h3>
+                <p style="margin:0;">You reported fast and protected your accounts. Keep your complaint number safe for bank follow-up.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="rescue-steps-mount"></div>
+        </section>
+
+        <!-- Complaint Writer -->
+        <section class="section-gap card card-ai" aria-labelledby="complaint-title">
+          <h2 id="complaint-title">Complaint Writer (for 1930, cybercrime.gov.in, or your bank)</h2>
+          <p>Answer 5 short questions. Never type any OTP, card number, Aadhaar number, PIN, or password.</p>
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="cmp-what" class="field-label">1. What happened?</label>
+              <input id="cmp-what" class="text-input" placeholder="e.g. Fake KYC link / digital arrest call" />
+            </div>
+            <div class="field-group">
+              <label for="cmp-when" class="field-label">2. When did it happen?</label>
+              <input id="cmp-when" class="text-input" placeholder="e.g. Today at 11:30 AM" />
+            </div>
+            <div class="field-group">
+              <label for="cmp-amount" class="field-label">3. How much money was sent (or write Rs 0)?</label>
+              <input id="cmp-amount" class="text-input" placeholder="e.g. Rs 15,000" />
+            </div>
+            <div class="field-group">
+              <label for="cmp-how" class="field-label">4. How did they contact you?</label>
+              <input id="cmp-how" class="text-input" placeholder="e.g. WhatsApp video call / SMS" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="cmp-txid" class="field-label">5. Transaction ID / UTR (or write Not yet known)</label>
+            <input id="cmp-txid" class="text-input" placeholder="e.g. UTR 432198765432" />
+          </div>
+          <button type="button" class="btn btn-saffron" id="cmp-generate-btn">Write my complaint</button>
+
+          <div id="cmp-output-wrap" hidden class="section-gap">
+            <label for="cmp-output-text" class="field-label">Ready-to-copy complaint</label>
+            <textarea id="cmp-output-text" class="text-area" readonly></textarea>
+            <div class="row-wrap" style="margin-top:10px;">
+              <button type="button" class="btn btn-saffron" id="cmp-copy-btn">Copy complaint</button>
+              <button type="button" class="btn btn-outline" id="cmp-read-btn" style="background:#FFFFFF; color:#1E1B4B;">Read aloud</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Evidence Note -->
+        <section id="evidence-section" class="section-gap card" aria-labelledby="evidence-title">
+          <h2 id="evidence-title">Evidence Note (saved only on your phone)</h2>
+          <p>Keep key facts in one place for police and your bank. Do not enter OTPs, PINs, card numbers, or Aadhaar numbers.</p>
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="ev-date" class="field-label">1. Date and time</label>
+              <input id="ev-date" class="text-input" data-ev-key="date" />
+            </div>
+            <div class="field-group">
+              <label for="ev-phone" class="field-label">2. Scammer phone / WhatsApp number</label>
+              <input id="ev-phone" class="text-input" data-ev-key="phone" />
+            </div>
+            <div class="field-group">
+              <label for="ev-upi" class="field-label">3. Scammer UPI ID or bank account</label>
+              <input id="ev-upi" class="text-input" data-ev-key="upi" />
+            </div>
+            <div class="field-group">
+              <label for="ev-amount" class="field-label">4. Amount lost (Rs)</label>
+              <input id="ev-amount" class="text-input" data-ev-key="amount" />
+            </div>
+            <div class="field-group">
+              <label for="ev-utr" class="field-label">5. Transaction ID / UTR</label>
+              <input id="ev-utr" class="text-input" data-ev-key="utr" />
+            </div>
+            <div class="field-group">
+              <label for="ev-app" class="field-label">6. App or website used</label>
+              <input id="ev-app" class="text-input" data-ev-key="app" placeholder="e.g. PhonePe, WhatsApp, SMS" />
+            </div>
+            <div class="field-group">
+              <label for="ev-type" class="field-label">7. Scam type</label>
+              <input id="ev-type" class="text-input" data-ev-key="type" placeholder="e.g. Digital arrest, KYC, Job" />
+            </div>
+            <div class="field-group">
+              <label for="ev-notes" class="field-label">8. Extra notes (screenshots saved, complaint no.)</label>
+              <input id="ev-notes" class="text-input" data-ev-key="notes" />
+            </div>
+          </div>
+          <div class="row-wrap">
+            <button type="button" class="btn btn-primary" id="ev-copy-btn">Copy note</button>
+            <a href="#" class="btn btn-safe" id="ev-wa-link" target="_blank" rel="noopener noreferrer">Send via WhatsApp</a>
+            <button type="button" class="btn btn-outline" id="ev-download-btn">Download .txt</button>
+          </div>
+        </section>
+
+        <!-- Call the real company -->
+        <section class="section-gap card card-lilac" aria-labelledby="real-company-title">
+          <h2 id="real-company-title">Call the real company (never numbers from the scam)</h2>
+          <p><strong>Warning:</strong> Do not call a number given by the caller or in a suspicious message. Pick a category to see how to find the real number:</p>
+          <div class="chip-row" id="company-chips-mount"></div>
+          <div id="company-steps-box" class="card section-gap" style="padding:18px;"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="/js/page-rescue.js"></script>
+  </body>
+</html>

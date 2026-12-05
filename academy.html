@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scam Academy — Ruko</title>
+    <meta
+      name="description"
+      content="Learn the 10 common scams in India, practice with the Scam or Not quiz, and remember the 5 golden safety rules."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="theme-color" content="#1E1B4B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="page-main">
+      <div class="container">
+        <section class="card card-lilac stack-md" aria-labelledby="academy-title">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <div>
+              <h1 id="academy-title">Scam Academy</h1>
+              <p style="margin:0;">Learn how scammers trick people in just 2 minutes — calm, simple lessons for the whole family.</p>
+            </div>
+            <button type="button" class="btn btn-ruko" data-open-pause="true">RUKO Pause</button>
+          </div>
+        </section>
+
+        <!-- 10 Scam Cards deck -->
+        <section class="section-gap card" aria-labelledby="deck-title">
+          <div class="row-wrap" style="justify-content:space-between; margin-bottom:12px;">
+            <h2 id="deck-title" style="margin:0;">10 Scams Every Family Should Know</h2>
+            <span id="deck-counter" class="verdict-badge verdict-low tabular-nums">Card 1 of 10</span>
+          </div>
+
+          <div class="chip-row" id="deck-nav-chips" style="margin-bottom:14px;"></div>
+
+          <div id="deck-card-mount" class="card card-mint"></div>
+
+          <div class="row-wrap" style="margin-top:14px; justify-content:space-between;">
+            <button type="button" class="btn btn-outline" id="deck-prev-btn">Previous card</button>
+            <button type="button" class="btn btn-outline" id="deck-read-btn">Read card aloud</button>
+            <button type="button" class="btn btn-primary" id="deck-next-btn">Next card</button>
+          </div>
+        </section>
+
+        <!-- 5-Question Scam or Not Quiz -->
+        <section class="section-gap card" aria-labelledby="quiz-title">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <div>
+              <h2 id="quiz-title" style="margin:0;">5-Question "Scam or Not?" Quiz</h2>
+              <p id="quiz-best-badge" style="margin:4px 0 0; font-weight:700; color:var(--teal-dark);"></p>
+            </div>
+            <span id="quiz-step-badge" class="verdict-badge verdict-medium tabular-nums">Question 1 of 5</span>
+          </div>
+
+          <div class="meter-track" style="margin:14px 0;">
+            <div class="meter-fill" id="quiz-progress-fill" style="background:var(--teal);"></div>
+          </div>
+
+          <div id="quiz-stage-mount"></div>
+        </section>
+
+        <!-- 5 Golden Safety Rules -->
+        <section class="section-gap card card-saffron" aria-labelledby="rules-title">
+          <div class="row-wrap" style="justify-content:space-between; margin-bottom:10px;">
+            <h2 id="rules-title" style="margin:0;">The 5 Golden Safety Rules</h2>
+            <button type="button" class="btn btn-outline" id="rules-read-btn">Read 5 rules aloud</button>
+          </div>
+          <ol id="five-rules-list" style="margin:0; padding-left:22px; font-weight:700;"></ol>
+        </section>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="/js/page-academy.js"></script>
+  </body>
+</html>

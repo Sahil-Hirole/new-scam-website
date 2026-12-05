@@ -3,27 +3,187 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Scam Check — Spot it. Stop it. Before it costs anything.</title>
+    <title>Ruko — Pause. Check. Stay safe.</title>
     <meta
       name="description"
-      content="Spot it. Stop it. Before it costs anything. Calm, instant scam checking for calls, messages, links, and screenshots in India."
+      content="Ruko. Pause. Check. Stay safe. Calm, simple scam help for calls, messages, links, and recovery in India."
     />
-    <meta property="og:title" content="Scam Check — Spot it. Stop it. Before it costs anything." />
+    <meta property="og:title" content="Ruko — Pause. Check. Stay safe." />
     <meta
       property="og:description"
-      content="Calm, instant scam checking for calls, messages, links, and screenshots in India. If you lost money, call 1930."
+      content="Feeling rushed? Pause for 60 seconds, check calls and messages, and know what to do if something goes wrong."
     />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
+    <meta name="theme-color" content="#1E1B4B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/css/style.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="page-main">
+      <div class="container">
+        <!-- Hero -->
+        <section class="hero-box" aria-labelledby="hero-title">
+          <div class="hero-grid">
+            <div class="hero-inner-card">
+              <div class="row-wrap" style="margin-bottom:10px;">
+                <span id="hero-owl-slot"></span>
+                <span class="entry-tag" style="background:var(--mint);">Calm Indian scam helper</span>
+              </div>
+              <h1 id="hero-title">Feeling rushed? Ruko. Pause first.</h1>
+              <p id="hero-subtitle" style="font-size:1.08rem; margin-bottom:0;">
+                Check calls, messages and links before you pay, and know what to do if something goes wrong.
+              </p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-ruko" data-open-pause="true">
+                  RUKO — Pause 60s
+                </button>
+                <a href="check.html" class="btn btn-primary">Check a message</a>
+              </div>
+            </div>
+            <div class="hero-art-card" id="hero-art-slot"></div>
+          </div>
+        </section>
+
+        <!-- Urgent banner -->
+        <section class="section-gap" aria-label="Urgent call warning">
+          <div class="urgent-banner">
+            <div>
+              <strong>If someone is on the line right now: HANG UP.</strong> Real police never arrest anyone over a video call.
+            </div>
+            <a href="call.html" class="btn btn-danger" style="min-height:52px;">I'm on a call</a>
+          </div>
+        </section>
+
+        <!-- Three clear entry cards -->
+        <section class="section-gap" aria-labelledby="entry-heading">
+          <h2 id="entry-heading">What is happening right now?</h2>
+          <div class="grid-3">
+            <a href="call.html" class="card entry-card" style="background:#FFF6F7; border-color:var(--danger);">
+              <div>
+                <span class="entry-tag" style="background:var(--danger); color:#FFFFFF;">Right now</span>
+                <h3 style="margin-top:10px;">I'm on a call right now</h3>
+                <p>Tap warning signs live on a phone or video call to see if it is a scam.</p>
+              </div>
+              <span class="btn btn-danger btn-block">Open On a Call</span>
+            </a>
+
+            <a href="check.html" class="card entry-card card-mint">
+              <div>
+                <span class="entry-tag" style="background:var(--teal-dark); color:#FFFFFF;">Check first</span>
+                <h3 style="margin-top:10px;">Check a message, link or screenshot</h3>
+                <p>Paste an SMS, WhatsApp text, web link, or upload a screenshot calmly.</p>
+              </div>
+              <span class="btn btn-teal btn-block">Open Check It</span>
+            </a>
+
+            <a href="rescue.html" class="card entry-card card-saffron">
+              <div>
+                <span class="entry-tag" style="background:var(--indigo); color:#FFFFFF;">Act fast</span>
+                <h3 style="margin-top:10px;">I already shared an OTP or sent money</h3>
+                <p>Follow the 7-step Rescue Plan, get 1930 scripts, and write your complaint.</p>
+              </div>
+              <span class="btn btn-primary btn-block">Open Rescue Plan</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Interactive Spot the red flags demo -->
+        <section class="section-gap card demo-section" aria-labelledby="demo-heading">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <div>
+              <h2 id="demo-heading">Spot the red flags (try it!)</h2>
+              <p style="margin-bottom:8px;">Tap the 4 highlighted phrases in this fake scam message to see the tricks.</p>
+            </div>
+            <div class="verdict-badge verdict-medium tabular-nums" id="demo-counter">0 of 4 found</div>
+          </div>
+
+          <div class="demo-message-box" id="demo-message-box">
+            "Hello, this is
+            <button type="button" class="flag-phrase-btn" data-flag-id="0" aria-pressed="false">CBI Officer Sharma</button>.
+            Your Aadhaar parcel has illegal items. You are under
+            <button type="button" class="flag-phrase-btn" data-flag-id="1" aria-pressed="false">digital arrest</button>.
+            Stay on this video call and
+            <button type="button" class="flag-phrase-btn" data-flag-id="2" aria-pressed="false">do not tell anyone</button>.
+            Send Rs 50,000 in 20 minutes to an
+            <button type="button" class="flag-phrase-btn" data-flag-id="3" aria-pressed="false">RBI safe account</button>
+            to clear the case."
+          </div>
+
+          <div id="demo-reveal" class="card card-lilac section-gap" role="status" aria-live="polite" style="padding:16px;">
+            Tap any yellow phrase above to learn why scammers use it.
+          </div>
+        </section>
+
+        <!-- Common scams -->
+        <section class="section-gap scam-strip-section" aria-labelledby="scams-heading">
+          <div class="row-wrap" style="justify-content:space-between; margin-bottom:12px;">
+            <h2 id="scams-heading" style="margin:0;">Common scams in India</h2>
+            <a href="academy.html" class="btn btn-outline">Learn all 10 scams</a>
+          </div>
+          <div class="scam-strip" id="home-scam-strip"></div>
+        </section>
+
+        <!-- How Ruko works -->
+        <section class="section-gap card card-lilac" aria-labelledby="how-heading">
+          <h2 id="how-heading">How Ruko works in 4 calm steps</h2>
+          <div class="grid-4" style="margin-top:14px;">
+            <div class="card" style="padding:16px;">
+              <h3>1. Pause</h3>
+              <p style="margin:0;">Tap RUKO to breathe for 60 seconds when someone tries to rush you.</p>
+            </div>
+            <div class="card" style="padding:16px;">
+              <h3>2. Check</h3>
+              <p style="margin:0;">Check the call, message, screenshot, or payment request safely.</p>
+            </div>
+            <div class="card" style="padding:16px;">
+              <h3>3. Act</h3>
+              <p style="margin:0;">Hang up or follow the 7-step Rescue Plan with 1930 call scripts.</p>
+            </div>
+            <div class="card" style="padding:16px;">
+              <h3>4. Tell family</h3>
+              <p style="margin:0;">Alert a trusted person in one tap before making any big move.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Family Circle & Rescue previews -->
+        <section class="section-gap grid-2">
+          <div class="card card-mint">
+            <h2>My Family Circle</h2>
+            <p>Save up to 2 trusted people on your phone so you can call them before sending money, plus send a fast family alert.</p>
+            <a href="circle.html" class="btn btn-teal">Open My Circle</a>
+          </div>
+          <div class="card card-rescue-banner">
+            <h2>Already shared an OTP or paid?</h2>
+            <p>Do not panic and never blame yourself. Quick reporting on 1930 and cybercrime.gov.in helps stop more loss.</p>
+            <div class="row-wrap">
+              <a href="tel:1930" class="btn btn-safe">Call 1930</a>
+              <a href="rescue.html" class="btn btn-saffron">Go to Rescue Plan</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Privacy promise -->
+        <section class="section-gap card" style="padding:16px 20px; text-align:center;">
+          <p style="margin:0; font-weight:700;">
+            Privacy promise: Your messages stay on your phone, except for the check itself. Never enter OTPs, PINs, card numbers, or Aadhaar numbers.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="/js/page-home.js"></script>
   </body>
 </html>

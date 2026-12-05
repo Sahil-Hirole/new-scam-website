@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Circle — Ruko</title>
+    <meta
+      name="description"
+      content="Alert family fast, save up to 2 trusted contacts, set a private family safe word offline, and print an emergency card."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="theme-color" content="#1E1B4B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="page-main">
+      <div class="container">
+        <section class="card card-lilac stack-md" aria-labelledby="circle-title">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <div>
+              <h1 id="circle-title">My Circle</h1>
+              <p style="margin:0;">Scammers tell you not to tell anyone. Calling someone you trust breaks their spell.</p>
+            </div>
+            <button type="button" class="btn btn-ruko" data-open-pause="true">RUKO Pause</button>
+          </div>
+        </section>
+
+        <!-- One-tap Family Alert Generator -->
+        <section class="section-gap card" aria-labelledby="alert-gen-title">
+          <h2 id="alert-gen-title">Send a fast Family Alert</h2>
+          <p>Choose what is happening to prepare a calm message you can send in one tap.</p>
+          <div class="field-group">
+            <label for="fa-situation" class="field-label">What is happening?</label>
+            <select id="fa-situation" class="select-input">
+              <option value="scam call">I got a scary scam call</option>
+              <option value="digital arrest call">Someone is threatening 'digital arrest'</option>
+              <option value="suspicious payment">Someone is asking me to send urgent money</option>
+              <option value="shared OTP or money">I may have shared an OTP or sent money</option>
+            </select>
+          </div>
+          <div class="script-box">
+            <p id="fa-preview" style="margin:0; font-weight:700;"></p>
+          </div>
+          <div class="row-wrap">
+            <a id="fa-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-safe">WhatsApp</a>
+            <a id="fa-sms-btn" href="#" class="btn btn-primary">SMS</a>
+            <button type="button" class="btn btn-outline" id="fa-copy-btn">Copy</button>
+            <button type="button" class="btn btn-outline" id="fa-share-btn">Share</button>
+          </div>
+        </section>
+
+        <!-- Trusted People (up to 2 saved locally) -->
+        <section class="section-gap grid-2">
+          <div class="card card-mint" aria-labelledby="trusted-title">
+            <h2 id="trusted-title">My 2 Trusted People</h2>
+            <p><strong>Before sending money, call this person.</strong> Saved only on your phone.</p>
+            <div id="trusted-list-mount" class="stack-sm"></div>
+
+            <form id="trusted-form" class="section-gap stack-sm" novalidate>
+              <h3>Add or replace a trusted person (max 2)</h3>
+              <div class="field-group" style="margin-bottom:0;">
+                <label for="tc-name" class="field-label">Name</label>
+                <input id="tc-name" class="text-input" placeholder="e.g. Priya (Daughter)" required />
+              </div>
+              <div class="field-group" style="margin-bottom:0;">
+                <label for="tc-relation" class="field-label">Relation</label>
+                <input id="tc-relation" class="text-input" placeholder="e.g. Daughter, Son, Friend" />
+              </div>
+              <div class="field-group" style="margin-bottom:0;">
+                <label for="tc-phone" class="field-label">Phone number</label>
+                <input id="tc-phone" type="tel" class="text-input" placeholder="e.g. 9876543210" required />
+              </div>
+              <button type="submit" class="btn btn-teal">Save trusted person</button>
+            </form>
+          </div>
+
+          <!-- Family Safe Word Guide + Emergency Card -->
+          <div class="stack-md">
+            <article class="card card-saffron" aria-labelledby="safeword-title">
+              <h2 id="safeword-title">Family Safe Word Guide</h2>
+              <p>AI can copy voices on a call. Agree on a secret family word in person so you know it is really them.</p>
+              <ul style="margin:0; padding-left:20px;">
+                <li>Pick a simple word only your close family knows (like a childhood pet or favourite sweet).</li>
+                <li>If a voice asks for urgent money, hang up and ask for the safe word on their real saved number.</li>
+                <li><strong>Keep it offline:</strong> Never type or save your safe word on any website or phone note.</li>
+              </ul>
+            </article>
+
+            <article class="card" aria-labelledby="print-card-title">
+              <h2 id="print-card-title">Emergency Contact Card</h2>
+              <div id="emergency-card-preview" class="script-box"></div>
+              <div class="row-wrap no-print">
+                <button type="button" class="btn btn-primary" id="print-card-btn">Print card</button>
+                <button type="button" class="btn btn-outline" id="copy-card-btn">Copy card text</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Verify suspicious request with someone you trust -->
+        <section class="section-gap card" aria-labelledby="verify-helper-title">
+          <h2 id="verify-helper-title">Ask someone you trust to check a request</h2>
+          <div class="field-group">
+            <label for="vh-text" class="field-label">Briefly describe what someone is asking you to pay or share</label>
+            <input id="vh-text" class="text-input" placeholder="e.g. Caller wants Rs 20,000 for courier customs right now" />
+          </div>
+          <div class="row-wrap">
+            <button type="button" class="btn btn-primary" id="vh-copy-btn">Copy check message</button>
+            <a id="vh-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-safe">Ask via WhatsApp</a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="/js/page-circle.js"></script>
+  </body>
+</html>

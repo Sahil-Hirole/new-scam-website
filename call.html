@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>On a Call — Ruko</title>
+    <meta
+      name="description"
+      content="On a suspicious phone or video call? Tap the warning signs live to check risk and get a clear action."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="theme-color" content="#1E1B4B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="page-main">
+      <div class="container">
+        <div class="urgent-banner" style="margin-bottom:20px;">
+          <div>
+            <strong>Remember:</strong> Real police, CBI and courts never arrest anyone over a phone or video call.
+          </div>
+          <a href="tel:1930" class="btn btn-safe">Call 1930</a>
+        </div>
+
+        <section class="card stack-md" aria-labelledby="call-title">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <div>
+              <h1 id="call-title">On a call right now?</h1>
+              <p style="margin:0;">Tap everything the caller is doing. Do not rush to pay or share codes.</p>
+            </div>
+            <button type="button" class="btn btn-ruko" data-open-pause="true">RUKO Pause</button>
+          </div>
+
+          <div class="meter-shell">
+            <div class="meter-header">
+              <strong id="call-band-label">Not enough signs yet. Stay careful.</strong>
+              <span class="tabular-nums" style="font-family:var(--font-display); font-size:1.35rem; font-weight:800;">
+                <span id="call-score-val">0</span> / 100
+              </span>
+            </div>
+            <div
+              class="meter-track"
+              role="meter"
+              aria-label="Live call scam risk"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              id="call-meter-track"
+            >
+              <div class="meter-fill" id="call-meter-fill" style="background:var(--safe);"></div>
+            </div>
+          </div>
+
+          <div class="stack-sm" id="call-signs-list"></div>
+
+          <div class="row-wrap">
+            <button type="button" class="btn btn-outline" id="call-reset-btn">Clear ticked signs</button>
+            <button type="button" class="btn btn-danger" id="call-force-alert-btn" hidden>Show Hang Up alert</button>
+          </div>
+        </section>
+
+        <!-- What should I say? -->
+        <section class="section-gap card card-mint" aria-labelledby="say-title">
+          <h2 id="say-title">What should I say?</h2>
+          <p><strong>Hang up. You do not need to explain.</strong> If you want words to read out before hanging up, tap Read aloud:</p>
+          <div class="stack-sm" id="say-lines-list"></div>
+        </section>
+
+        <!-- Tell us more about the call -->
+        <section class="section-gap card" aria-labelledby="more-call-title">
+          <h2 id="more-call-title">Tell us more about the call</h2>
+          <p>After you hang up (or put them on mute), write what they said to get a fuller check.</p>
+          <div class="field-group">
+            <label for="call-notes-input" class="field-label">What did the caller say?</label>
+            <textarea
+              id="call-notes-input"
+              class="text-area"
+              placeholder="Example: A caller said they are CBI and my parcel has drugs. They asked me to stay on video..."
+            ></textarea>
+          </div>
+          <div class="row-wrap">
+            <button type="button" class="btn btn-primary" id="call-ai-check-btn">Check call details</button>
+            <button type="button" class="btn btn-outline" id="call-voice-btn">Speak instead</button>
+          </div>
+          <p class="help-text" id="call-voice-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="section-gap" id="call-result-mount" aria-live="polite" hidden></section>
+      </div>
+    </main>
+
+    <!-- Full-screen HANG UP alert -->
+    <div
+      id="call-fullscreen-alert"
+      class="fullscreen-alert"
+      role="alert"
+      aria-live="assertive"
+      hidden
+    >
+      <div class="fullscreen-alert-card">
+        <div style="display:flex; justify-content:center; margin-bottom:10px;" id="alert-owl-mount"></div>
+        <h2 style="font-size:clamp(1.8rem, 5vw, 2.5rem);">HANG UP. This is a scam.</h2>
+        <p style="font-size:1.05rem;">Stay calm. Do not let them scare you.</p>
+        <ul class="alert-four-lines">
+          <li>Hang up now.</li>
+          <li>Do not pay.</li>
+          <li>Do not share OTP.</li>
+          <li>Call 1930.</li>
+        </ul>
+        <div class="stack-sm">
+          <a href="tel:1930" class="btn btn-safe btn-block btn-pulse-1930" style="min-height:64px; font-size:1.3rem;">
+            Call 1930 now
+          </a>
+          <div class="grid-2">
+            <button type="button" class="btn btn-saffron" id="alert-read-btn">Read aloud</button>
+            <button type="button" class="btn btn-outline" id="alert-dismiss-btn" style="background:#FFFFFF; color:#1E1B4B;">
+              I hung up — back to page
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="/js/page-call.js"></script>
+  </body>
+</html>

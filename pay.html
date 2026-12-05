@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pay Smart — Ruko</title>
+    <meta
+      name="description"
+      content="Guided UPI, QR code, refund, job deposit, and payment link safety check before you pay."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="theme-color" content="#1E1B4B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="page-main">
+      <div class="container">
+        <section class="card card-saffron stack-md" aria-labelledby="pay-title">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <div>
+              <h1 id="pay-title">Pay Smart: Check before you pay</h1>
+              <p style="margin:0;">
+                <strong>Your UPI PIN is only for sending money. You never need it to receive money.</strong>
+              </p>
+            </div>
+            <button type="button" class="btn btn-ruko" data-open-pause="true">RUKO Pause</button>
+          </div>
+        </section>
+
+        <!-- Guided Yes/No Questions -->
+        <section class="section-gap card stack-md" aria-labelledby="pay-questions-title">
+          <h2 id="pay-questions-title">Answer these quick questions about the payment</h2>
+          <div id="pay-questions-mount" class="stack-sm"></div>
+
+          <div id="pay-verdict-box" class="card" aria-live="polite"></div>
+
+          <div class="row-wrap">
+            <button type="button" class="btn btn-outline" id="pay-reset-btn">Reset answers</button>
+            <button type="button" class="btn btn-outline" id="pay-read-btn">Read rule aloud</button>
+          </div>
+        </section>
+
+        <!-- Before you send money checklist -->
+        <section class="section-gap card card-mint" aria-labelledby="before-pay-title">
+          <h2 id="before-pay-title">Before you send money — quick 4-check</h2>
+          <p>Tap each step after checking it on your phone:</p>
+          <div id="before-pay-list" class="stack-sm"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="/js/page-pay.js"></script>
+  </body>
+</html>

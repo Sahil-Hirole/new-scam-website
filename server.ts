@@ -1,213 +1,123 @@
 import "dotenv/config";
 import express from "express";
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import fs from "fs";
 import http from "http";
 import path from "path";
 import { fileURLToPath } from "url";
-import { GoogleGenAI } from "@google/genai";
-import {
-  GEMINI_RESPONSE_SCHEMA,
-  GEMINI_SYSTEM_INSTRUCTION,
-} from "./src/constants.ts";
-import { maskSensitiveData } from "./src/lib/rules.ts";
+import geminiProxyHandler from "./api/gemini-proxy.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const ALLOWED_IMAGE_MIME_TYPES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/jpg",
-  "image/webp",
-  "image/gif",
-]);
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQUESTS = 20;
+const ipHits = new Map<string, number[]>();
 
-function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey || apiKey === "MY_GEMINI_API_KEY") {
-    return null;
+function rateLimitApi(req: Request, res: Response, next: NextFunction) {
+  const now = Date.now();
+  const forwarded = req.headers["x-forwarded-for"];
+  const rawIp =
+    (typeof forwarded === "string" ? forwarded.split(",")[0].trim() : "") ||
+    req.ip ||
+    "unknown";
+
+  const recent = (ipHits.get(rawIp) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (recent.length >= RATE_MAX_REQUESTS) {
+    ipHits.set(rawIp, recent);
+    res.status(429).json({
+      error: "Too many requests right now. Please pause for 1 minute and try again.",
+    });
+    return;
   }
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        "User-Agent": "aistudio-build",
-      },
-    },
-  });
+
+  recent.push(now);
+  ipHits.set(rawIp, recent);
+  if (ipHits.size > 5000) {
+    // Prevent unbounded memory growth across long Cloud Run uptime
+    for (const [key, list] of ipHits.entries()) {
+      const kept = list.filter((ts) => now - ts < RATE_WINDOW_MS);
+      if (kept.length === 0) ipHits.delete(key);
+      else ipHits.set(key, kept);
+    }
+  }
+  next();
+}
+
+function securityHeaders(_req: Request, res: Response, next: NextFunction) {
+  res.setHeader(
+    "Content-Security-Policy",
+    [
+      "default-src 'self'",
+      "script-src 'self'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com",
+      "img-src 'self' data: blob:",
+      "connect-src 'self'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+    ].join("; ")
+  );
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  next();
 }
 
 async function startServer() {
   const app = express();
-  const port = Number(process.env.PORT) || 3000;
+  const isProd = process.env.NODE_ENV === "production";
+  const defaultPort = isProd ? 8080 : 3000;
+  const port = Number(process.env.PORT) || defaultPort;
 
-  app.use(express.json({ limit: "8mb" }));
+  app.disable("x-powered-by");
+  app.set("trust proxy", 1);
+  app.use(securityHeaders);
+  app.use(express.json({ limit: "6mb" }));
 
-  app.post("/api/check", async (req: Request, res: Response) => {
-    const ai = getGeminiClient();
-    if (!ai) {
-      res.status(503).json({ error: "Gemini API key not configured" });
+  // Handle oversized JSON payloads cleanly
+  app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+    if (err && typeof err === "object" && "type" in err && (err as { type?: string }).type === "entity.too.large") {
+      console.warn(`[api] ${req.method} ${req.path} -> 413 (payload too large)`);
+      res.status(413).json({ error: "Uploaded content is too large. Please keep screenshots under 4 MB." });
       return;
     }
-
-    const body = (req.body ?? {}) as Record<string, unknown>;
-    const rawText = typeof body.text === "string" ? body.text.slice(0, 12000) : "";
-    const rawLink = typeof body.link === "string" ? body.link.slice(0, 2000) : "";
-    const imageBase64 =
-      typeof body.imageBase64 === "string" ? body.imageBase64 : "";
-    const imageMimeType =
-      typeof body.imageMimeType === "string" ? body.imageMimeType : "";
-
-    const safeText = maskSensitiveData(rawText).maskedText.trim();
-    const safeLink = maskSensitiveData(rawLink).maskedText.trim();
-    const hasImage =
-      Boolean(imageBase64) &&
-      ALLOWED_IMAGE_MIME_TYPES.has(imageMimeType.toLowerCase()) &&
-      imageBase64.length <= 5_600_000;
-
-    if (!safeText && !safeLink && !hasImage) {
-      res.status(400).json({ error: "No input provided to check." });
-      return;
-    }
-
-    const promptLines: string[] = ["Check this possible scam."];
-    if (hasImage) {
-      promptLines.push("A screenshot is attached.");
-    }
-    if (safeText) {
-      promptLines.push(`Message or call script: ${safeText}`);
-    }
-    if (safeLink) {
-      promptLines.push(`Link to analyse as text only: ${safeLink}`);
-    }
-    promptLines.push(
-      "For tactics, copy exact short phrases from the Message or call script above when present. Return only the requested JSON."
-    );
-
-    const parts: Array<
-      | { text: string }
-      | { inlineData: { mimeType: string; data: string } }
-    > = [];
-
-    if (hasImage) {
-      parts.push({
-        inlineData: {
-          mimeType: imageMimeType.toLowerCase(),
-          data: imageBase64,
-        },
-      });
-    }
-    parts.push({ text: promptLines.join("\n") });
-
-    try {
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: { parts },
-        config: {
-          temperature: 0.2,
-          systemInstruction: GEMINI_SYSTEM_INSTRUCTION,
-          responseMimeType: "application/json",
-          responseSchema: GEMINI_RESPONSE_SCHEMA,
-        },
-      });
-
-      const rawJson = (response.text ?? "").trim();
-      if (!rawJson) {
-        res.status(502).json({ error: "Empty response from Gemini" });
-        return;
-      }
-
-      const parsed = JSON.parse(rawJson);
-      res.json({ result: parsed });
-    } catch (err) {
-      console.error("Gemini /api/check error:", err);
-      res.status(502).json({ error: "Could not complete check with Gemini" });
-    }
+    next(err);
   });
 
-  app.post("/api/complaint", async (req: Request, res: Response) => {
-    const ai = getGeminiClient();
-    if (!ai) {
-      res.status(503).json({ error: "Gemini API key not configured" });
-      return;
-    }
+  // Safe route-and-status logging only for /api/* (never logs message, image, or audio content)
+  app.use("/api", (req: Request, res: Response, next: NextFunction) => {
+    const start = Date.now();
+    res.on("finish", () => {
+      console.log(`[api] ${req.method} ${req.path} -> ${res.statusCode} (${Date.now() - start}ms)`);
+    });
+    next();
+  });
 
-    const body = (req.body ?? {}) as Record<string, unknown>;
-    const fields = {
-      whatHappened:
-        typeof body.whatHappened === "string"
-          ? maskSensitiveData(body.whatHappened.slice(0, 2000)).maskedText.trim()
-          : "",
-      whenHappened:
-        typeof body.whenHappened === "string"
-          ? maskSensitiveData(body.whenHappened.slice(0, 500)).maskedText.trim()
-          : "",
-      amountSent:
-        typeof body.amountSent === "string"
-          ? maskSensitiveData(body.amountSent.slice(0, 500)).maskedText.trim()
-          : "",
-      howContacted:
-        typeof body.howContacted === "string"
-          ? maskSensitiveData(body.howContacted.slice(0, 500)).maskedText.trim()
-          : "",
-      transactionId:
-        typeof body.transactionId === "string"
-          ? maskSensitiveData(body.transactionId.slice(0, 500)).maskedText.trim()
-          : "",
-    };
+  app.get("/healthz", (_req: Request, res: Response) => {
+    res.status(200).json({ ok: true });
+  });
 
-    if (
-      !fields.whatHappened ||
-      !fields.whenHappened ||
-      !fields.amountSent ||
-      !fields.howContacted ||
-      !fields.transactionId
-    ) {
-      res.status(400).json({ error: "Please answer all five questions first." });
-      return;
-    }
-
-    const prompt = [
-      "Write a clear, calm cybercrime complaint summary in simple English (Class 6 reading level) that a person in India can read aloud to 1930, paste into cybercrime.gov.in, or send to their bank.",
-      "Include: what happened, when it happened, amount lost (if known), how the scammer contacted them, transaction ID (if provided), a request to report the fraud, and a request to block the card, account, and UPI.",
-      "CRITICAL: Do NOT include any OTP, card number, Aadhaar number, CVV, UPI PIN, or password. Do not invent facts, phone numbers, or links.",
-      `What happened: ${fields.whatHappened}`,
-      `When it happened: ${fields.whenHappened}`,
-      `Amount sent: ${fields.amountSent}`,
-      `How they contacted the user: ${fields.howContacted}`,
-      `Transaction ID: ${fields.transactionId}`,
-    ].join("\n");
-
-    try {
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: prompt,
-        config: {
-          temperature: 0.2,
-          systemInstruction: GEMINI_SYSTEM_INSTRUCTION,
-        },
-      });
-
-      const summary = (response.text ?? "").trim();
-      if (!summary) {
-        res.status(502).json({ error: "Empty complaint response" });
-        return;
-      }
-
-      res.json({ summary });
-    } catch (err) {
-      console.error("Gemini /api/complaint error:", err);
-      res.status(502).json({ error: "Could not create complaint summary" });
-    }
+  app.all("/api/gemini-proxy", rateLimitApi, (req: Request, res: Response) => {
+    void geminiProxyHandler(req, res);
   });
 
   const httpServer = http.createServer(app);
 
-  if (process.env.NODE_ENV === "production") {
+  if (isProd) {
     const distDir = path.resolve(__dirname, "dist");
     app.use(express.static(distDir));
-    app.get("/{*path}", (_req: Request, res: Response) => {
+    app.get("/{*path}", (req: Request, res: Response) => {
+      const cleanReq = req.path.replace(/^\/+/, "") || "index.html";
+      const resolved = path.resolve(distDir, cleanReq);
+      if (
+        (resolved === distDir || resolved.startsWith(distDir + path.sep)) &&
+        fs.existsSync(resolved) &&
+        fs.statSync(resolved).isFile()
+      ) {
+        res.sendFile(resolved);
+        return;
+      }
       const indexPath = path.join(distDir, "index.html");
       if (fs.existsSync(indexPath)) {
         res.sendFile(indexPath);
@@ -223,13 +133,13 @@ async function startServer() {
         hmr: false,
         ws: { server: httpServer },
       },
-      appType: "spa",
+      appType: "mpa",
     });
     app.use(vite.middlewares);
   }
 
   httpServer.listen(port, "0.0.0.0", () => {
-    console.log(`Scam Check server listening on http://localhost:${port}`);
+    console.log(`Ruko server listening on http://0.0.0.0:${port}`);
   });
 }
 

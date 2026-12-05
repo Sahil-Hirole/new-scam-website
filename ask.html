@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ask Ruko — Ruko</title>
+    <meta
+      name="description"
+      content="Ask Ruko any question about a call, SMS, UPI payment, or what to do next in simple English or Hindi."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="theme-color" content="#1E1B4B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="page-main">
+      <div class="container">
+        <section class="card card-ai stack-md" aria-labelledby="ask-title">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <div class="row-wrap" style="gap:12px;">
+              <span id="ask-owl-mount"></span>
+              <div>
+                <h1 id="ask-title" style="color:#FFFFFF;">Ask Ruko</h1>
+                <p style="margin:0;">Ask calmly in simple English or Hindi. Ruko never blames you.</p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-ruko" data-open-pause="true">RUKO Pause</button>
+          </div>
+        </section>
+
+        <section class="section-gap card stack-md" aria-labelledby="chat-heading">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <h2 id="chat-heading" style="margin:0;">Your conversation with Ruko</h2>
+            <div class="chip-row" role="group" aria-label="Reply language">
+              <button type="button" class="chip-btn is-selected" data-lang-choice="en" aria-pressed="true">English</button>
+              <button type="button" class="chip-btn" data-lang-choice="hi" aria-pressed="false">हिन्दी (Hindi)</button>
+            </div>
+          </div>
+
+          <div class="chip-row" id="ask-quick-chips"></div>
+
+          <div class="chat-feed" id="ask-chat-feed" aria-live="polite"></div>
+
+          <form id="ask-form" class="stack-sm">
+            <label for="ask-input" class="field-label">Type or speak your question (never share OTPs, PINs, or card numbers)</label>
+            <textarea
+              id="ask-input"
+              class="text-area"
+              style="min-height:96px;"
+              placeholder="Example: Someone says my bank KYC will close in 2 hours. What should I do?"
+            ></textarea>
+            <div class="row-wrap">
+              <button type="submit" class="btn btn-primary" id="ask-send-btn">Ask Ruko</button>
+              <button type="button" class="btn btn-outline" id="ask-voice-btn">Speak question</button>
+            </div>
+            <p class="help-text" id="ask-voice-status" role="status" aria-live="polite"></p>
+          </form>
+
+          <p class="muted-note" style="margin:0;">
+            Ruko gives calm guidance, not legal or investment advice. If you lost money, call <a href="tel:1930"><strong>1930</strong></a> right away.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="/js/page-ask.js"></script>
+  </body>
+</html>

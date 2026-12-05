@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Check It — Ruko</title>
+    <meta
+      name="description"
+      content="Is this a scam? Paste a message, speak, attach a screenshot, or inspect a link calmly with Ruko."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="theme-color" content="#1E1B4B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="page-main">
+      <div class="container">
+        <section class="card stack-md" aria-labelledby="check-title">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <div>
+              <h1 id="check-title">Is this a scam?</h1>
+              <p style="margin:0;">Check a message, call script, link, or screenshot. Never enter OTPs, PINs, or card numbers.</p>
+            </div>
+            <button type="button" class="btn btn-ruko" data-open-pause="true">RUKO Pause</button>
+          </div>
+
+          <!-- Sample chips -->
+          <div>
+            <p class="field-label">Try an example:</p>
+            <div class="chip-row" id="sample-chips-mount"></div>
+          </div>
+
+          <!-- Text + Speak -->
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="check-text-input" class="field-label">Paste a message or type what the caller said</label>
+            <textarea
+              id="check-text-input"
+              class="text-area"
+              placeholder="Paste SMS, WhatsApp text, or type what they said on the call..."
+            ></textarea>
+            <div class="row-wrap" style="margin-top:10px;">
+              <button type="button" class="btn btn-outline" id="check-speak-btn">Speak instead</button>
+              <button type="button" class="btn btn-outline" id="check-clear-btn">Clear</button>
+            </div>
+            <p class="help-text" id="check-voice-status" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="grid-2">
+            <!-- Link check -->
+            <div class="card" style="padding:16px; background:var(--cream);">
+              <label for="check-link-input" class="field-label">Check a link (optional)</label>
+              <input
+                type="url"
+                id="check-link-input"
+                class="text-input"
+                placeholder="https://example-link..."
+              />
+              <p class="help-text" style="margin-bottom:0;">
+                <strong>We do not open the link.</strong> Ruko only checks the website words safely.
+              </p>
+            </div>
+
+            <!-- Screenshot upload -->
+            <div class="card" style="padding:16px; background:var(--cream);">
+              <label for="check-image-input" class="field-label">Add screenshot (optional, max 4 MB)</label>
+              <input
+                type="file"
+                id="check-image-input"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                class="text-input"
+                style="padding:10px;"
+              />
+              <p class="help-text" id="check-image-status">Screenshots are sent for this check only and never saved.</p>
+              <div id="check-image-preview" hidden style="margin-top:8px;">
+                <img id="check-image-img" alt="Attached screenshot preview" style="max-height:140px; border-radius:12px; border:2px solid var(--border-indigo);" />
+                <button type="button" class="btn btn-outline" id="check-remove-img-btn" style="margin-top:8px; min-height:52px;">Remove screenshot</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block" id="check-submit-btn" style="min-height:62px; font-size:1.2rem;">
+            Check now
+          </button>
+        </section>
+
+        <section class="section-gap" id="check-result-mount" aria-live="polite" hidden></section>
+
+        <!-- History -->
+        <section class="section-gap card" aria-labelledby="history-title">
+          <div class="row-wrap" style="justify-content:space-between; margin-bottom:12px;">
+            <div>
+              <h2 id="history-title" style="margin:0;">Recent checks on this phone</h2>
+              <p class="help-text" style="margin:0;">Saved only on your device (last 30 checks, no screenshots).</p>
+            </div>
+            <div class="row-wrap" id="history-clear-wrap">
+              <button type="button" class="btn btn-outline" id="history-clear-btn">Clear history</button>
+            </div>
+          </div>
+          <div id="history-list-mount"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="/js/page-check.js"></script>
+  </body>
+</html>
