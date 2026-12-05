@@ -1,11 +1,11 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Trash2 } from "lucide-react";
 import {
   CheckIcon,
   CopyIcon,
   PhoneIcon,
   ShieldCheckIcon,
+  TrashIcon,
 } from "../components/Icons";
 import {
   FAMILY_ALERT_COPY,
@@ -96,18 +96,24 @@ export function Family() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-[28px] sm:text-[34px] font-bold tracking-tight text-[#0F1F2E]">
+    <div className="space-y-6 sm:space-y-8">
+      <h1
+        className="text-[34px] sm:text-[42px] font-extrabold tracking-tight leading-tight"
+        style={{ color: "var(--ink)" }}
+      >
         {FAMILY_COPY.title}
       </h1>
 
       {/* Up to 2 trusted people saved locally */}
-      <section className="rounded-2xl border border-[#D8E1EA] bg-white p-5 sm:p-6 space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-[24px] font-bold tracking-tight text-[#0F1F2E]">
+      <section className="fs-card space-y-5">
+        <div className="space-y-1.5">
+          <h2
+            className="text-[24px] font-extrabold tracking-tight"
+            style={{ color: "var(--ink)" }}
+          >
             Call someone you trust (up to {MAX_TRUSTED_PEOPLE} people)
           </h2>
-          <p className="text-[#334155]">
+          <p className="leading-relaxed" style={{ color: "var(--ink-2)" }}>
             Before sending money, call this person. We save these details only
             on your phone and never read your phone’s contacts or send messages
             automatically.
@@ -127,19 +133,30 @@ export function Family() {
             return (
               <div
                 key={person.id}
-                className="rounded-2xl border border-[#D8E1EA] bg-[#F8FAFC] p-4 sm:p-5 space-y-4"
+                className="rounded-[16px] border p-4 sm:p-5 space-y-4"
+                style={{
+                  borderColor: "var(--line)",
+                  backgroundColor: "var(--page)",
+                }}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-[20px] font-bold text-[#0F1F2E]">
+                  <h3
+                    className="text-[20px] font-extrabold"
+                    style={{ color: "var(--ink)" }}
+                  >
                     Trusted person {idx + 1}
                   </h3>
                   {hasValues && (
                     <button
                       type="button"
                       onClick={() => handleClearSlot(idx)}
-                      className="min-h-[52px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#FEF2F2] text-[#C0261C] border border-[#FCA5A5] font-bold text-[0.9rem] flex items-center gap-1.5 cursor-pointer transition-colors"
+                      className="min-h-[52px] px-3.5 py-2 rounded-[14px] bg-white border-[1.5px] font-bold text-[0.9rem] flex items-center gap-1.5 cursor-pointer transition-colors"
+                      style={{
+                        color: "var(--red)",
+                        borderColor: "var(--red-line)",
+                      }}
                     >
-                      <Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <TrashIcon className="w-4 h-4 shrink-0" />
                       <span>Remove</span>
                     </button>
                   )}
@@ -149,7 +166,8 @@ export function Family() {
                   <div className="space-y-1.5">
                     <label
                       htmlFor={`trusted-name-${idx}`}
-                      className="block font-bold text-[#0F1F2E]"
+                      className="block font-bold"
+                      style={{ color: "var(--ink)" }}
                     >
                       Name
                     </label>
@@ -159,14 +177,19 @@ export function Family() {
                       value={person.name}
                       onChange={(e) => updateSlot(idx, "name", e.target.value)}
                       placeholder="Example: Meera"
-                      className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-white px-4 py-2.5 text-[#0F1F2E]"
+                      className="w-full min-h-[52px] rounded-[14px] border-[1.5px] bg-white px-4 py-2.5"
+                      style={{
+                        borderColor: "var(--line)",
+                        color: "var(--ink)",
+                      }}
                     />
                   </div>
 
                   <div className="space-y-1.5">
                     <label
                       htmlFor={`trusted-phone-${idx}`}
-                      className="block font-bold text-[#0F1F2E]"
+                      className="block font-bold"
+                      style={{ color: "var(--ink)" }}
                     >
                       Phone number
                     </label>
@@ -176,14 +199,19 @@ export function Family() {
                       value={person.phone}
                       onChange={(e) => updateSlot(idx, "phone", e.target.value)}
                       placeholder="Example: +91 98..."
-                      className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-white px-4 py-2.5 text-[#0F1F2E]"
+                      className="w-full min-h-[52px] rounded-[14px] border-[1.5px] bg-white px-4 py-2.5"
+                      style={{
+                        borderColor: "var(--line)",
+                        color: "var(--ink)",
+                      }}
                     />
                   </div>
 
                   <div className="space-y-1.5">
                     <label
                       htmlFor={`trusted-relation-${idx}`}
-                      className="block font-bold text-[#0F1F2E]"
+                      className="block font-bold"
+                      style={{ color: "var(--ink)" }}
                     >
                       Relationship
                     </label>
@@ -195,7 +223,11 @@ export function Family() {
                         updateSlot(idx, "relationship", e.target.value)
                       }
                       placeholder="Example: Daughter, Son, Friend"
-                      className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-white px-4 py-2.5 text-[#0F1F2E]"
+                      className="w-full min-h-[52px] rounded-[14px] border-[1.5px] bg-white px-4 py-2.5"
+                      style={{
+                        borderColor: "var(--line)",
+                        color: "var(--ink)",
+                      }}
                     />
                   </div>
                 </div>
@@ -203,7 +235,7 @@ export function Family() {
                 {telHref && (
                   <a
                     href={telHref}
-                    className="inline-flex min-h-[52px] px-5 py-2.5 rounded-xl bg-[#0B6E4F] hover:bg-[#08533B] text-white font-bold items-center justify-center gap-2 transition-colors"
+                    className="fs-btn-call inline-flex min-h-[52px] px-5 py-2.5 items-center justify-center gap-2"
                   >
                     <PhoneIcon className="w-5 h-5 shrink-0" />
                     <span>
@@ -216,23 +248,24 @@ export function Family() {
           })}
 
           {hasSensitiveInput && (
-            <p
-              role="status"
-              className="rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-[#0F1F2E] font-bold"
-            >
+            <p role="status" className="fs-warning-banner px-4 py-3 font-bold">
               Never enter OTP, PIN, card, or Aadhaar numbers here.
             </p>
           )}
 
           <button
             type="submit"
-            className="w-full sm:w-auto min-h-[54px] px-6 py-3 rounded-xl bg-[#0B4F9E] hover:bg-[#093C7A] text-white font-bold cursor-pointer transition-colors"
+            className="fs-btn-primary w-full sm:w-auto px-6 py-3 cursor-pointer"
           >
             Save trusted people on this phone
           </button>
 
           {savedNotice && (
-            <p className="font-bold text-[#1B6E3C]" role="status">
+            <p
+              className="font-bold"
+              style={{ color: "var(--green)" }}
+              role="status"
+            >
               Saved on this phone.
             </p>
           )}
@@ -240,24 +273,37 @@ export function Family() {
       </section>
 
       {/* Family safe word tip (not stored) */}
-      <section className="rounded-2xl border border-[#D8E1EA] bg-white p-5 sm:p-6 space-y-3">
-        <h2 className="text-[24px] font-bold tracking-tight text-[#0F1F2E]">
+      <section className="fs-card space-y-3">
+        <h2
+          className="text-[24px] font-extrabold tracking-tight"
+          style={{ color: "var(--ink)" }}
+        >
           {FAMILY_ALERT_COPY.safeWordTitle}
         </h2>
-        <p className="text-[#0F1F2E] leading-relaxed">
+        <p className="leading-relaxed" style={{ color: "var(--ink-2)" }}>
           {FAMILY_COPY.safeWordBody}
         </p>
-        <p className="font-bold text-[#0F1F2E] leading-relaxed">
+        <p className="font-bold leading-relaxed" style={{ color: "var(--ink)" }}>
           {FAMILY_ALERT_COPY.safeWordTip}
         </p>
       </section>
 
       {/* Share this app */}
-      <section className="rounded-2xl border border-[#0B6E69] bg-white p-5 sm:p-6 space-y-4">
-        <h2 className="text-[24px] font-bold tracking-tight text-[#0F1F2E]">
+      <section className="fs-card space-y-4">
+        <h2
+          className="text-[24px] font-extrabold tracking-tight"
+          style={{ color: "var(--ink)" }}
+        >
           {FAMILY_COPY.shareTitle}
         </h2>
-        <p className="rounded-xl bg-[#F4F7F9] border border-[#D8E1EA] p-4 text-[#0F1F2E] leading-relaxed">
+        <p
+          className="rounded-[14px] border p-4 leading-relaxed"
+          style={{
+            backgroundColor: "var(--page)",
+            borderColor: "var(--line)",
+            color: "var(--ink)",
+          }}
+        >
           {FAMILY_COPY.whatsappShareMessage}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -265,7 +311,7 @@ export function Family() {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[56px] px-5 py-3 rounded-xl bg-[#0B6E4F] hover:bg-[#08533B] text-white font-bold flex items-center justify-center text-center transition-colors"
+            className="fs-btn-call px-5 py-3 flex items-center justify-center text-center"
           >
             {FAMILY_COPY.shareButton}
           </a>
@@ -273,10 +319,13 @@ export function Family() {
           <button
             type="button"
             onClick={handleCopy}
-            className="min-h-[56px] px-5 py-3 rounded-xl bg-white hover:bg-[#F4F7F9] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
+            className="fs-btn-secondary px-5 py-3 min-h-[56px] flex items-center justify-center gap-2.5 cursor-pointer"
           >
             {copied ? (
-              <CheckIcon className="w-5 h-5 text-[#1B6E3C] shrink-0" />
+              <CheckIcon
+                className="w-5 h-5 shrink-0"
+                style={{ color: "var(--green)" }}
+              />
             ) : (
               <CopyIcon className="w-5 h-5 shrink-0" />
             )}
@@ -286,14 +335,20 @@ export function Family() {
       </section>
 
       {/* Five rules */}
-      <section className="rounded-2xl border border-[#D8E1EA] bg-white p-5 sm:p-6 space-y-3">
+      <section className="fs-card space-y-3">
         <div className="flex items-center gap-2.5">
-          <ShieldCheckIcon className="w-7 h-7 text-[#0B6E4F] shrink-0" />
-          <h2 className="text-[24px] font-bold tracking-tight text-[#0F1F2E]">
+          <ShieldCheckIcon
+            className="w-7 h-7 shrink-0"
+            style={{ color: "var(--green)" }}
+          />
+          <h2
+            className="text-[24px] font-extrabold tracking-tight"
+            style={{ color: "var(--ink)" }}
+          >
             {FAMILY_COPY.fiveRulesTitle}
           </h2>
         </div>
-        <ol className="space-y-3 list-decimal pl-6 text-[#0F1F2E]">
+        <ol className="space-y-3 list-decimal pl-6" style={{ color: "var(--ink)" }}>
           {FIVE_SAFETY_RULES.map((rule, index) => (
             <li key={index} className="leading-relaxed">
               {rule}

@@ -11,13 +11,16 @@ export function TrustedPeopleCard({ onManageTrusted }: TrustedPeopleCardProps) {
   const callable = people.filter((p) => Boolean(sanitizeTelHref(p.phone)));
 
   return (
-    <section className="rounded-2xl border border-[#D8E1EA] bg-white p-5 sm:p-6 space-y-3">
+    <section className="fs-card space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-1">
-          <h3 className="text-[22px] font-bold tracking-tight text-[#0F1F2E]">
+          <h3
+            className="text-[22px] font-extrabold tracking-tight"
+            style={{ color: "var(--ink)" }}
+          >
             {TRUSTED_PERSON_COPY.title}
           </h3>
-          <p className="text-[#334155] font-bold">
+          <p className="font-bold" style={{ color: "var(--ink-2)" }}>
             {TRUSTED_PERSON_COPY.subtitle}
           </p>
         </div>
@@ -26,7 +29,7 @@ export function TrustedPeopleCard({ onManageTrusted }: TrustedPeopleCardProps) {
           <button
             type="button"
             onClick={onManageTrusted}
-            className="min-h-[52px] px-4 py-2 rounded-xl bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0B4F9E] border border-[#D8E1EA] font-bold text-[0.9rem] cursor-pointer transition-colors"
+            className="fs-btn-secondary px-4 py-2 text-[0.9rem] cursor-pointer"
           >
             {callable.length > 0 ? "Edit" : "Add trusted person"}
           </button>
@@ -45,7 +48,7 @@ export function TrustedPeopleCard({ onManageTrusted }: TrustedPeopleCardProps) {
               <a
                 key={person.id}
                 href={telHref}
-                className="min-h-[56px] px-5 py-3 rounded-xl bg-[#0B4F9E] hover:bg-[#093C7A] text-white font-bold flex items-center justify-center gap-2.5 text-center transition-colors"
+                className="fs-btn-primary px-5 py-3 flex items-center justify-center gap-2.5 text-center"
               >
                 <PhoneIcon className="w-5 h-5 shrink-0" />
                 <span>
@@ -57,7 +60,7 @@ export function TrustedPeopleCard({ onManageTrusted }: TrustedPeopleCardProps) {
           })}
         </div>
       ) : (
-        <p className="text-[#334155] text-[0.95rem]">
+        <p className="text-[0.95rem]" style={{ color: "var(--ink-2)" }}>
           {TRUSTED_PERSON_COPY.addPrompt}
         </p>
       )}

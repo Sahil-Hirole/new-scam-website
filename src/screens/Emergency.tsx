@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { ExternalLink, FileText, RotateCcw } from "lucide-react";
 import {
   CheckIcon,
+  CircleAlertIcon,
   CopyIcon,
+  ExternalLinkIcon,
+  FileTextIcon,
   PhoneIcon,
   SpeakerIcon,
+  SpinnerIcon,
   StopSquareIcon,
+  UndoIcon,
   WarningTriangleIcon,
 } from "../components/Icons";
 import { TrustedPeopleCard } from "../components/TrustedPeopleCard";
@@ -178,27 +182,40 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sm:space-y-8">
       {/* Header & Top Calm Note */}
-      <div className="rounded-2xl border-2 border-[#FCA5A5] bg-[#FEF2F2] text-[#0F1F2E] p-5 sm:p-6 space-y-2.5">
-        <div className="flex items-start gap-3">
-          <WarningTriangleIcon className="w-8 h-8 text-[#C0261C] shrink-0 mt-0.5" />
-          <h1 className="text-[28px] sm:text-[34px] font-bold tracking-tight leading-tight">
+      <div
+        className="rounded-[20px] border-2 p-6 space-y-3"
+        style={{
+          backgroundColor: "var(--red-tint)",
+          borderColor: "var(--red-line)",
+          color: "var(--ink)",
+          boxShadow: "0 6px 24px rgba(27, 47, 138, 0.06)",
+        }}
+      >
+        <div className="flex items-start gap-3.5">
+          <div
+            className="shrink-0 w-12 h-12 rounded-[14px] text-white flex items-center justify-center"
+            style={{ backgroundColor: "var(--red)" }}
+          >
+            <WarningTriangleIcon className="w-6 h-6" />
+          </div>
+          <h1 className="text-[30px] sm:text-[38px] font-extrabold tracking-tight leading-tight">
             {EMERGENCY_COPY.title}
           </h1>
         </div>
-        <p className="font-bold text-[#0F1F2E] leading-relaxed">
+        <p className="font-bold leading-relaxed" style={{ color: "var(--ink)" }}>
           {EMERGENCY_COPY.topNote}
         </p>
       </div>
 
       {/* Large immediate Call 1930 now + Official Portals */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <a
           href={`tel:${HELPLINE_NUMBER}`}
-          className="min-h-[64px] px-6 py-4 rounded-xl bg-[#C0261C] hover:bg-[#991B1B] text-white text-[1.2rem] font-bold flex items-center justify-center gap-3 transition-colors"
+          className="fs-btn-call min-h-[60px] px-6 py-4 text-[1.15rem] flex items-center justify-center gap-3"
         >
-          <PhoneIcon className="w-7 h-7 shrink-0" />
+          <PhoneIcon className="w-6 h-6 shrink-0" />
           <span>{EMERGENCY_COPY.callNowLabel}</span>
         </a>
 
@@ -206,31 +223,40 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
           href="https://cybercrime.gov.in"
           target="_blank"
           rel="noopener noreferrer"
-          className="min-h-[64px] px-5 py-4 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F1F2E] border-2 border-[#0F1F2E] font-bold flex items-center justify-center gap-2 transition-colors"
+          className="fs-btn-secondary min-h-[60px] px-5 py-4 flex items-center justify-center gap-2"
         >
           <span>Open cybercrime.gov.in</span>
-          <ExternalLink className="w-5 h-5 shrink-0" aria-hidden="true" />
+          <ExternalLinkIcon className="w-5 h-5 shrink-0" />
         </a>
       </div>
 
       {/* Warning against fake Google helpline numbers */}
-      <div className="rounded-xl bg-[#FEF9E7] border border-[#F3D078] px-4 py-3.5 text-[#5C3D00] font-bold">
-        Never search Google for a bank customer care number. Scammers post fake
-        helpline numbers in search results. Use only the number printed on the
-        back of your bank card.
+      <div className="fs-warning-banner px-5 py-4 flex items-start gap-3">
+        <CircleAlertIcon
+          className="w-6 h-6 shrink-0 mt-0.5"
+          style={{ color: "var(--yellow-ink)" }}
+        />
+        <p className="font-bold leading-snug">
+          Never search Google for a bank customer care number. Scammers post
+          fake helpline numbers in search results. Use only the number printed
+          on the back of your bank card.
+        </p>
       </div>
 
       {/* Call someone you trust */}
       <TrustedPeopleCard onManageTrusted={onManageTrusted} />
 
       {/* 7-Step Fraud Recovery Tracker */}
-      <section className="rounded-2xl border border-[#D8E1EA] bg-white p-5 sm:p-6 space-y-5">
+      <section className="fs-card space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-[#0F1F2E]">
+          <div className="space-y-1">
+            <h2
+              className="text-[24px] sm:text-[28px] font-extrabold tracking-tight"
+              style={{ color: "var(--ink)" }}
+            >
               {EMERGENCY_COPY.sectionTitle}
             </h2>
-            <p className="text-[#334155]">
+            <p style={{ color: "var(--ink-2)" }}>
               Follow one step at a time. Your progress stays saved on this
               phone.
             </p>
@@ -240,19 +266,35 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
             <button
               type="button"
               onClick={() => setConfirmStartOver(true)}
-              className="min-h-[52px] px-4 py-2 rounded-xl bg-white hover:bg-[#FEF2F2] text-[#C0261C] border border-[#C0261C] font-bold flex items-center gap-2 cursor-pointer transition-colors"
+              className="min-h-[52px] px-4 py-2 rounded-[14px] bg-white border-[1.5px] font-bold flex items-center gap-2 cursor-pointer transition-colors"
+              style={{
+                color: "var(--red)",
+                borderColor: "var(--red-line)",
+              }}
             >
-              <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <UndoIcon className="w-4 h-4 shrink-0" />
               <span>Start over</span>
             </button>
           )}
         </div>
 
-        {/* Progress Bar */}
-        <div className="rounded-xl border border-[#D8E1EA] bg-[#F8FAFC] p-4 space-y-2.5">
-          <div className="flex items-center justify-between gap-2 font-bold text-[#0F1F2E]">
+        {/* Navy Progress Bar */}
+        <div
+          className="rounded-[16px] border p-4 space-y-2.5"
+          style={{
+            borderColor: "var(--line)",
+            backgroundColor: "var(--page)",
+          }}
+        >
+          <div
+            className="flex items-center justify-between gap-2 font-bold"
+            style={{ color: "var(--ink)" }}
+          >
             <span>Your recovery progress</span>
-            <span className="tabular-nums text-[#0B4F9E]">
+            <span
+              className="font-mono tabular-nums"
+              style={{ color: "var(--navy)" }}
+            >
               {doneCount} of {totalSteps} done
             </span>
           </div>
@@ -262,11 +304,15 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
             aria-valuemax={totalSteps}
             aria-valuenow={doneCount}
             aria-label={`${doneCount} of ${totalSteps} recovery steps done`}
-            className="w-full h-4 rounded-full bg-[#E2E8F0] overflow-hidden"
+            className="w-full h-3 rounded-full overflow-hidden"
+            style={{ backgroundColor: "var(--track)" }}
           >
             <div
-              className="h-full rounded-full bg-[#0B6E4F] transition-all duration-300"
-              style={{ width: `${progressPct}%` }}
+              className="h-full rounded-full transition-all duration-300"
+              style={{
+                width: `${progressPct}%`,
+                backgroundColor: "var(--navy)",
+              }}
             />
           </div>
         </div>
@@ -275,23 +321,31 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
           <div
             role="alertdialog"
             aria-labelledby="reset-tracker-title"
-            className="rounded-2xl border-2 border-[#C0261C] bg-[#FEF2F2] p-5 space-y-4"
+            className="rounded-[16px] border-2 p-5 space-y-4"
+            style={{
+              borderColor: "var(--red-line)",
+              backgroundColor: "var(--red-tint)",
+            }}
           >
-            <p id="reset-tracker-title" className="font-bold text-[#0F1F2E]">
+            <p
+              id="reset-tracker-title"
+              className="font-bold"
+              style={{ color: "var(--ink)" }}
+            >
               Uncheck all {totalSteps} recovery steps and start over?
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={handleResetTracker}
-                className="min-h-[54px] px-5 py-3 rounded-xl bg-[#C0261C] hover:bg-[#991B1B] text-white font-bold cursor-pointer"
+                className="fs-btn-danger px-5 py-3 cursor-pointer"
               >
                 Yes, start over
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmStartOver(false)}
-                className="min-h-[54px] px-5 py-3 rounded-xl bg-white hover:bg-[#F4F7F9] text-[#0F1F2E] border-2 border-[#0F1F2E] font-bold cursor-pointer"
+                className="fs-btn-secondary px-5 py-3 cursor-pointer"
               >
                 Keep my progress
               </button>
@@ -302,7 +356,12 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
         {speechNotice && (
           <p
             role="status"
-            className="rounded-xl border border-[#D8E1EA] bg-[#F8FAFC] px-4 py-3 text-[#0F1F2E]"
+            className="rounded-[14px] border px-4 py-3"
+            style={{
+              borderColor: "var(--line)",
+              backgroundColor: "var(--page)",
+              color: "var(--ink)",
+            }}
           >
             {speechNotice}
           </p>
@@ -317,51 +376,81 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
             return (
               <li
                 key={step.id}
-                className={`rounded-2xl border-2 p-4 sm:p-5 space-y-4 transition-colors ${
+                className="rounded-[20px] border p-5 sm:p-6 space-y-4 transition-colors"
+                style={
                   isDone
-                    ? "bg-[#F0FDF4] border-[#1B6E3C]"
-                    : "bg-[#F8FAFC] border-[#D8E1EA]"
-                }`}
+                    ? {
+                        backgroundColor: "var(--green-tint)",
+                        borderColor: "var(--green)",
+                      }
+                    : {
+                        backgroundColor: "var(--surface)",
+                        borderColor: "var(--line)",
+                        boxShadow: "0 4px 16px rgba(27, 47, 138, 0.04)",
+                      }
+                }
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-3 min-w-0">
+                  <div className="flex items-start gap-3.5 min-w-0">
                     <span
-                      className={`shrink-0 w-9 h-9 rounded-full font-bold flex items-center justify-center tabular-nums mt-0.5 ${
-                        isDone
-                          ? "bg-[#1B6E3C] text-white"
-                          : "bg-[#0B2545] text-white"
-                      }`}
+                      className="shrink-0 w-9 h-9 rounded-full text-white font-bold flex items-center justify-center tabular-nums mt-0.5"
+                      style={{
+                        backgroundColor: isDone
+                          ? "var(--green)"
+                          : "var(--navy)",
+                      }}
                     >
                       {step.number}
                     </span>
                     <div className="space-y-1 min-w-0">
-                      <h3 className="text-[20px] sm:text-[22px] font-bold text-[#0F1F2E] leading-snug">
+                      <h3
+                        className="text-[20px] sm:text-[22px] font-extrabold leading-snug"
+                        style={{ color: "var(--ink)" }}
+                      >
                         {step.title}
                       </h3>
-                      <p className="text-[#0F1F2E] leading-relaxed">
+                      <p
+                        className="leading-relaxed"
+                        style={{ color: "var(--ink-2)" }}
+                      >
                         {step.explanation}
                       </p>
                     </div>
                   </div>
                 </div>
 
-                {/* What to say box with Copy and Read aloud */}
+                {/* What to say box in --page with Copy and Read aloud */}
                 {step.script && (
-                  <div className="rounded-xl border border-[#CBD5E1] bg-white p-4 space-y-3">
-                    <p className="text-[0.85rem] font-bold text-[#0B4F9E] uppercase tracking-wide">
+                  <div
+                    className="rounded-[16px] border p-4 space-y-3"
+                    style={{
+                      borderColor: "var(--line)",
+                      backgroundColor: "var(--page)",
+                    }}
+                  >
+                    <p
+                      className="text-[0.9rem] font-bold"
+                      style={{ color: "var(--navy)" }}
+                    >
                       What to say
                     </p>
-                    <p className="text-[#0F1F2E] font-bold leading-relaxed">
+                    <p
+                      className="font-bold leading-relaxed"
+                      style={{ color: "var(--ink)" }}
+                    >
                       “{step.script}”
                     </p>
                     <div className="flex flex-wrap gap-2.5">
                       <button
                         type="button"
                         onClick={() => handleCopyScript(step.id, step.script!)}
-                        className="min-h-[52px] px-4 py-2 rounded-xl bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center gap-2 cursor-pointer transition-colors"
+                        className="fs-btn-secondary px-4 py-2 flex items-center gap-2 cursor-pointer"
                       >
                         {isCopiedThis ? (
-                          <CheckIcon className="w-5 h-5 text-[#1B6E3C] shrink-0" />
+                          <CheckIcon
+                            className="w-5 h-5 shrink-0"
+                            style={{ color: "var(--green)" }}
+                          />
                         ) : (
                           <CopyIcon className="w-5 h-5 shrink-0" />
                         )}
@@ -375,7 +464,7 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
                             stopSpeaking();
                             setSpeakingStepId(null);
                           }}
-                          className="min-h-[52px] px-4 py-2 rounded-xl bg-[#0B2545] text-white font-bold flex items-center gap-2 cursor-pointer"
+                          className="fs-btn-primary px-4 py-2 min-h-[52px] flex items-center gap-2 cursor-pointer"
                         >
                           <StopSquareIcon className="w-4 h-4 shrink-0" />
                           <span>Stop reading</span>
@@ -386,7 +475,7 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
                           onClick={() =>
                             handleReadScript(step.id, step.script!)
                           }
-                          className="min-h-[52px] px-4 py-2 rounded-xl bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center gap-2 cursor-pointer transition-colors"
+                          className="fs-btn-secondary px-4 py-2 flex items-center gap-2 cursor-pointer"
                         >
                           <SpeakerIcon className="w-5 h-5 shrink-0" />
                           <span>Read aloud</span>
@@ -396,13 +485,13 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
                   </div>
                 )}
 
-                {/* Action buttons + Mark as done */}
+                {/* Action buttons + Big Rounded Checkbox ("Mark as done") */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <div className="flex flex-wrap gap-3">
                     {step.telNumber && (
                       <a
                         href={`tel:${step.telNumber}`}
-                        className="min-h-[52px] px-5 py-2.5 rounded-xl bg-[#C0261C] hover:bg-[#991B1B] text-white font-bold flex items-center gap-2 transition-colors"
+                        className="fs-btn-call min-h-[52px] px-5 py-2.5 flex items-center gap-2"
                       >
                         <PhoneIcon className="w-5 h-5 shrink-0" />
                         <span>Call {step.telNumber}</span>
@@ -414,10 +503,10 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
                         href={step.portalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="min-h-[52px] px-5 py-2.5 rounded-xl bg-[#0B4F9E] hover:bg-[#093C7A] text-white font-bold flex items-center gap-2 transition-colors"
+                        className="fs-btn-primary min-h-[52px] px-5 py-2.5 flex items-center gap-2"
                       >
                         <span>{step.portalLabel ?? "Open portal"}</span>
-                        <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <ExternalLinkIcon className="w-4 h-4 shrink-0" />
                       </a>
                     )}
 
@@ -425,9 +514,9 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
                       <button
                         type="button"
                         onClick={onOpenEvidence}
-                        className="min-h-[52px] px-5 py-2.5 rounded-xl bg-[#0B4F9E] hover:bg-[#093C7A] text-white font-bold flex items-center gap-2 cursor-pointer transition-colors"
+                        className="fs-btn-primary min-h-[52px] px-5 py-2.5 flex items-center gap-2 cursor-pointer"
                       >
-                        <FileText className="w-5 h-5 shrink-0" aria-hidden="true" />
+                        <FileTextIcon className="w-5 h-5 shrink-0" />
                         <span>Open Save scam details</span>
                       </button>
                     )}
@@ -437,19 +526,36 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
                     type="button"
                     onClick={() => toggleStep(step.id)}
                     aria-pressed={isDone}
-                    className={`min-h-[54px] px-5 py-2.5 rounded-xl border-2 font-bold flex items-center gap-2.5 cursor-pointer transition-colors ${
+                    className="min-h-[52px] px-5 py-2.5 rounded-[14px] border-[1.5px] font-bold flex items-center gap-2.5 cursor-pointer transition-colors"
+                    style={
                       isDone
-                        ? "bg-[#1B6E3C] border-[#1B6E3C] text-white"
-                        : "bg-white border-[#0F1F2E] text-[#0F1F2E] hover:bg-[#F4F7F9]"
-                    }`}
+                        ? {
+                            backgroundColor: "var(--green)",
+                            borderColor: "var(--green)",
+                            color: "#FFFFFF",
+                          }
+                        : {
+                            backgroundColor: "#FFFFFF",
+                            borderColor: "#CBD5E1",
+                            color: "var(--ink)",
+                          }
+                    }
                   >
                     <span
                       aria-hidden="true"
-                      className={`w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 ${
+                      className="w-7 h-7 rounded-[9px] border-2 flex items-center justify-center shrink-0"
+                      style={
                         isDone
-                          ? "bg-white border-white text-[#1B6E3C]"
-                          : "bg-white border-[#0F1F2E]"
-                      }`}
+                          ? {
+                              backgroundColor: "var(--green)",
+                              borderColor: "#FFFFFF",
+                              color: "#FFFFFF",
+                            }
+                          : {
+                              backgroundColor: "#FFFFFF",
+                              borderColor: "#CBD5E1",
+                            }
+                      }
                     >
                       {isDone && <CheckIcon className="w-4 h-4" />}
                     </span>
@@ -463,8 +569,11 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
       </section>
 
       {/* Official Government Reporting Links */}
-      <section className="rounded-2xl border border-[#D8E1EA] bg-white p-5 sm:p-6 space-y-3">
-        <h2 className="text-[22px] font-bold tracking-tight text-[#0F1F2E]">
+      <section className="fs-card space-y-3">
+        <h2
+          className="text-[22px] font-extrabold tracking-tight"
+          style={{ color: "var(--ink)" }}
+        >
           Other helpful official links
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -472,39 +581,50 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
             href="https://sancharsaathi.gov.in"
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[56px] p-4 rounded-xl border border-[#D8E1EA] bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0F1F2E] flex items-center justify-between gap-2 transition-colors"
+            className="fs-card-interactive min-h-[56px] p-4 flex items-center justify-between gap-2"
+            style={{ backgroundColor: "var(--page)", color: "var(--ink)" }}
           >
             <div>
               <p className="font-bold">Sanchar Saathi (Chakshu)</p>
-              <p className="text-[0.85rem] text-[#334155]">
+              <p className="text-[0.85rem]" style={{ color: "var(--ink-2)" }}>
                 Report fraud calls, SMS, and WhatsApp numbers
               </p>
             </div>
-            <ExternalLink className="w-5 h-5 shrink-0 text-[#0B4F9E]" aria-hidden="true" />
+            <ExternalLinkIcon
+              className="w-5 h-5 shrink-0"
+              style={{ color: "var(--navy)" }}
+            />
           </a>
 
           <a
             href="tel:112"
-            className="min-h-[56px] p-4 rounded-xl border border-[#D8E1EA] bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0F1F2E] flex items-center justify-between gap-2 transition-colors"
+            className="fs-card-interactive min-h-[56px] p-4 flex items-center justify-between gap-2"
+            style={{ backgroundColor: "var(--page)", color: "var(--ink)" }}
           >
             <div>
               <p className="font-bold">Call 112 (Emergency)</p>
-              <p className="text-[0.85rem] text-[#334155]">
+              <p className="text-[0.85rem]" style={{ color: "var(--ink-2)" }}>
                 If someone is threatening you or at your door
               </p>
             </div>
-            <PhoneIcon className="w-5 h-5 shrink-0 text-[#C0261C]" />
+            <PhoneIcon
+              className="w-5 h-5 shrink-0"
+              style={{ color: "var(--red)" }}
+            />
           </a>
         </div>
       </section>
 
       {/* Complaint helper */}
-      <section className="rounded-2xl border border-[#D8E1EA] bg-white p-5 sm:p-6 space-y-5">
+      <section className="fs-card space-y-5">
         <div className="space-y-2">
-          <h2 className="text-[24px] font-bold tracking-tight text-[#0F1F2E]">
+          <h2
+            className="text-[24px] font-extrabold tracking-tight"
+            style={{ color: "var(--ink)" }}
+          >
             {EMERGENCY_COPY.helperTitle}
           </h2>
-          <p className="text-[#334155] leading-relaxed">
+          <p className="leading-relaxed" style={{ color: "var(--ink-2)" }}>
             {EMERGENCY_COPY.helperIntro}
           </p>
         </div>
@@ -515,7 +635,8 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label
                   htmlFor={`complaint-${q.key}`}
-                  className="font-bold text-[#0F1F2E]"
+                  className="font-bold"
+                  style={{ color: "var(--ink)" }}
                 >
                   {q.label}
                 </label>
@@ -527,7 +648,7 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
                       [q.key]: "I do not know",
                     }))
                   }
-                  className="min-h-[52px] px-3 py-1.5 rounded-xl bg-[#F4F7F9] hover:bg-[#E2E8F0] text-[#0F1F2E] border border-[#D8E1EA] text-[0.85rem] font-bold cursor-pointer"
+                  className="fs-btn-secondary px-3.5 py-2 text-[0.85rem] cursor-pointer"
                 >
                   Write “I do not know”
                 </button>
@@ -540,16 +661,18 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
                   setAnswers((prev) => ({ ...prev, [q.key]: e.target.value }))
                 }
                 placeholder={q.placeholder}
-                className="w-full min-h-[54px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-[#F8FAFC] px-4 py-3 text-[#0F1F2E]"
+                className="w-full min-h-[52px] rounded-[14px] border-[1.5px] px-4 py-3"
+                style={{
+                  backgroundColor: "var(--page)",
+                  borderColor: "var(--line)",
+                  color: "var(--ink)",
+                }}
               />
             </div>
           ))}
 
           {hasSensitiveInput && (
-            <div
-              role="status"
-              className="rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-[#0F1F2E] font-bold"
-            >
+            <div role="status" className="fs-warning-banner px-4 py-3 font-bold">
               We hid possible OTP, card or Aadhaar details. Never share those in
               a complaint note.
             </div>
@@ -557,8 +680,19 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
 
           <div aria-live="polite">
             {isGenerating && (
-              <div className="rounded-xl border border-[#0B4F9E] bg-[#EFF6FF] p-4 text-[#0B2545] font-bold">
-                Writing your complaint note...
+              <div
+                className="rounded-[14px] border p-4 font-bold flex items-center gap-3"
+                style={{
+                  borderColor: "var(--blue)",
+                  backgroundColor: "var(--blue-tint)",
+                  color: "var(--ink)",
+                }}
+              >
+                <SpinnerIcon
+                  className="w-5 h-5 shrink-0"
+                  style={{ color: "var(--navy)" }}
+                />
+                <span>Writing your complaint note...</span>
               </div>
             )}
           </div>
@@ -566,7 +700,7 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
           <button
             type="submit"
             disabled={!allAnswered || isGenerating}
-            className="w-full min-h-[58px] px-6 py-3.5 rounded-xl bg-[#0B4F9E] hover:bg-[#093C7A] disabled:bg-[#CBD5E1] disabled:text-[#475569] disabled:cursor-not-allowed text-white font-bold cursor-pointer transition-colors"
+            className="fs-btn-primary w-full px-6 py-3.5 cursor-pointer"
           >
             {EMERGENCY_COPY.makeComplaintButton}
           </button>
@@ -575,27 +709,41 @@ export function Emergency({ onOpenEvidence, onManageTrusted }: EmergencyProps) {
         {complaintSummary && (
           <div
             aria-live="polite"
-            className="rounded-2xl border-2 border-[#0B6E4F] bg-[#F0FDF4] p-5 space-y-4 animate-result-fade"
+            className="rounded-[20px] border-2 p-5 space-y-4 animate-result-fade"
+            style={{
+              borderColor: "var(--green)",
+              backgroundColor: "var(--green-tint)",
+            }}
           >
             <div className="space-y-1">
-              <h3 className="text-[22px] font-bold tracking-tight text-[#0F1F2E]">
+              <h3
+                className="text-[22px] font-extrabold tracking-tight"
+                style={{ color: "var(--ink)" }}
+              >
                 Your ready-to-copy complaint
               </h3>
               {summarySource === "rules" && (
-                <p className="text-[0.9rem] text-[#334155]">
+                <p className="text-[0.9rem]" style={{ color: "var(--ink-2)" }}>
                   Created offline on your phone.
                 </p>
               )}
             </div>
 
-            <pre className="whitespace-pre-wrap font-sans rounded-xl bg-white border border-[#D8E1EA] p-4 text-[#0F1F2E] leading-relaxed">
+            <pre
+              className="whitespace-pre-wrap font-sans rounded-[14px] border p-4 leading-relaxed"
+              style={{
+                backgroundColor: "var(--surface)",
+                borderColor: "var(--line)",
+                color: "var(--ink)",
+              }}
+            >
               {complaintSummary}
             </pre>
 
             <button
               type="button"
               onClick={handleCopySummary}
-              className="w-full min-h-[54px] px-5 py-3 rounded-xl bg-[#0B6E4F] hover:bg-[#08533B] text-white font-bold flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
+              className="fs-btn-call w-full min-h-[52px] px-5 py-3 flex items-center justify-center gap-2.5 cursor-pointer"
             >
               {copiedComplaint ? (
                 <CheckIcon className="w-5 h-5 shrink-0" />

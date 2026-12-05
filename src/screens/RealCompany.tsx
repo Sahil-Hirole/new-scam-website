@@ -1,29 +1,30 @@
 import { useState } from "react";
 import {
-  Building2,
-  Landmark,
-  Package,
-  Shield,
-  Smartphone,
-  Wallet,
-} from "lucide-react";
-import { ShieldCheckIcon, WarningTriangleIcon } from "../components/Icons";
+  BuildingIcon,
+  LandmarkIcon,
+  PackageIcon,
+  ShieldCheckIcon,
+  ShieldIcon,
+  SmartphoneIcon,
+  WalletIcon,
+  WarningTriangleIcon,
+} from "../components/Icons";
 import { REAL_COMPANY_COPY } from "../constants";
 
 function CompanyIcon({ id }: { id: string }) {
   switch (id) {
     case "bank":
-      return <Landmark className="w-6 h-6 shrink-0" aria-hidden="true" />;
+      return <LandmarkIcon className="w-6 h-6 shrink-0" />;
     case "upi":
-      return <Wallet className="w-6 h-6 shrink-0" aria-hidden="true" />;
+      return <WalletIcon className="w-6 h-6 shrink-0" />;
     case "courier":
-      return <Package className="w-6 h-6 shrink-0" aria-hidden="true" />;
+      return <PackageIcon className="w-6 h-6 shrink-0" />;
     case "mobile":
-      return <Smartphone className="w-6 h-6 shrink-0" aria-hidden="true" />;
+      return <SmartphoneIcon className="w-6 h-6 shrink-0" />;
     case "insurance":
-      return <Shield className="w-6 h-6 shrink-0" aria-hidden="true" />;
+      return <ShieldIcon className="w-6 h-6 shrink-0" />;
     default:
-      return <Building2 className="w-6 h-6 shrink-0" aria-hidden="true" />;
+      return <BuildingIcon className="w-6 h-6 shrink-0" />;
   }
 }
 
@@ -35,27 +36,44 @@ export function RealCompanyScreen() {
     REAL_COMPANY_COPY.choices[0];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sm:space-y-8">
       <div className="space-y-2">
-        <h1 className="text-[28px] sm:text-[34px] font-bold tracking-tight text-[#0F1F2E]">
+        <h1
+          className="text-[34px] sm:text-[42px] font-extrabold tracking-tight leading-tight"
+          style={{ color: "var(--ink)" }}
+        >
           {REAL_COMPANY_COPY.title}
         </h1>
-        <p className="text-[#334155] leading-relaxed">
+        <p className="leading-relaxed" style={{ color: "var(--ink-2)" }}>
           {REAL_COMPANY_COPY.subtitle}
         </p>
       </div>
 
       {/* Prominent warning */}
-      <div className="rounded-2xl border-2 border-[#C0261C] bg-[#FEF2F2] p-4 sm:p-5 flex items-start gap-3 text-[#0F1F2E]">
-        <WarningTriangleIcon className="w-7 h-7 text-[#C0261C] shrink-0 mt-0.5" />
-        <p className="font-bold leading-snug">{REAL_COMPANY_COPY.warning}</p>
+      <div
+        className="rounded-[20px] border-2 p-5 flex items-start gap-3.5"
+        style={{
+          borderColor: "var(--red-line)",
+          backgroundColor: "var(--red-tint)",
+          color: "var(--ink)",
+        }}
+      >
+        <div
+          className="shrink-0 w-10 h-10 rounded-[12px] text-white flex items-center justify-center"
+          style={{ backgroundColor: "var(--red)" }}
+        >
+          <WarningTriangleIcon className="w-5 h-5" />
+        </div>
+        <p className="font-bold leading-snug pt-0.5">
+          {REAL_COMPANY_COPY.warning}
+        </p>
       </div>
 
       {/* Six company type choices */}
       <div
         role="radiogroup"
         aria-label={REAL_COMPANY_COPY.subtitle}
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
       >
         {REAL_COMPANY_COPY.choices.map((choice) => {
           const isSelected = choice.id === selectedId;
@@ -66,18 +84,32 @@ export function RealCompanyScreen() {
               role="radio"
               aria-checked={isSelected}
               onClick={() => setSelectedId(choice.id)}
-              className={`min-h-[68px] p-4 rounded-2xl border-2 text-left flex items-start gap-3 cursor-pointer transition-colors ${
+              className={
                 isSelected
-                  ? "bg-[#EFF6FF] border-[#0B4F9E] text-[#0F1F2E]"
-                  : "bg-white border-[#D8E1EA] text-[#0F1F2E] hover:border-[#94A3B8]"
-              }`}
+                  ? "min-h-[76px] p-4 rounded-[20px] border-2 text-left flex items-start gap-3.5 cursor-pointer transition-all"
+                  : "fs-card-interactive min-h-[76px] p-4 text-left flex items-start gap-3.5 cursor-pointer"
+              }
+              style={
+                isSelected
+                  ? {
+                      backgroundColor: "var(--blue-tint)",
+                      borderColor: "var(--blue)",
+                      color: "var(--ink)",
+                      boxShadow: "0 6px 24px rgba(27, 47, 138, 0.08)",
+                    }
+                  : { color: "var(--ink)" }
+              }
             >
               <span
-                className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
+                className="w-12 h-12 rounded-[14px] flex items-center justify-center shrink-0"
+                style={
                   isSelected
-                    ? "bg-[#0B4F9E] text-white"
-                    : "bg-[#F4F7F9] text-[#0B2545]"
-                }`}
+                    ? { backgroundColor: "var(--navy)", color: "#FFFFFF" }
+                    : {
+                        backgroundColor: "var(--icon-tile)",
+                        color: "var(--navy)",
+                      }
+                }
               >
                 <CompanyIcon id={choice.id} />
               </span>
@@ -85,7 +117,10 @@ export function RealCompanyScreen() {
                 <span className="block font-bold leading-snug">
                   {choice.label}
                 </span>
-                <span className="block text-[0.85rem] text-[#334155] leading-snug">
+                <span
+                  className="block text-[0.85rem] leading-snug"
+                  style={{ color: "var(--ink-2)" }}
+                >
                   {choice.description}
                 </span>
               </span>
@@ -97,11 +132,18 @@ export function RealCompanyScreen() {
       {/* Safe steps panel */}
       <section
         aria-live="polite"
-        className="rounded-2xl border-2 border-[#0B6E4F] bg-white p-5 sm:p-6 space-y-4"
+        className="fs-card border-2 space-y-4"
+        style={{ borderColor: "var(--green)" }}
       >
         <div className="flex items-center gap-2.5">
-          <ShieldCheckIcon className="w-7 h-7 text-[#0B6E4F] shrink-0" />
-          <h2 className="text-[22px] sm:text-[24px] font-bold tracking-tight text-[#0F1F2E]">
+          <ShieldCheckIcon
+            className="w-7 h-7 shrink-0"
+            style={{ color: "var(--green)" }}
+          />
+          <h2
+            className="text-[22px] sm:text-[24px] font-extrabold tracking-tight"
+            style={{ color: "var(--ink)" }}
+          >
             {REAL_COMPANY_COPY.safeStepsTitlePrefix}{" "}
             {selectedChoice.label.toLowerCase()}
           </h2>
@@ -111,9 +153,17 @@ export function RealCompanyScreen() {
           {REAL_COMPANY_COPY.safeSteps.map((step, index) => (
             <li
               key={index}
-              className="rounded-xl bg-[#F0FDF4] border border-[#86EFAC] p-4 flex items-start gap-3 text-[#0F1F2E] font-bold leading-relaxed"
+              className="rounded-[14px] border p-4 flex items-start gap-3 font-bold leading-relaxed"
+              style={{
+                backgroundColor: "var(--green-tint)",
+                borderColor: "var(--green)",
+                color: "var(--ink)",
+              }}
             >
-              <span className="shrink-0 w-8 h-8 rounded-full bg-[#0B6E4F] text-white flex items-center justify-center tabular-nums">
+              <span
+                className="shrink-0 w-8 h-8 rounded-full text-white flex items-center justify-center tabular-nums"
+                style={{ backgroundColor: "var(--green)" }}
+              >
                 {index + 1}
               </span>
               <span className="pt-0.5">{step}</span>

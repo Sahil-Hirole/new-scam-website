@@ -1,35 +1,33 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, ClipboardEvent, FormEvent } from "react";
-import {
-  AlertTriangle,
-  BookOpen,
-  Building2,
-  Camera,
-  Check,
-  Clock,
-  EyeOff,
-  FileText,
-  IndianRupee,
-  KeyRound,
-  Link2,
-  Loader2,
-  Lock,
-  Mic,
-  MicOff,
-  Package,
-  PhoneCall,
-  RotateCcw,
-  ShieldAlert,
-  ShieldCheck,
-  Smartphone,
-  Video,
-} from "lucide-react";
 import { CallCoachPanel } from "../components/CallCoachPanel";
 import {
+  ArrowRightIcon,
+  BookOpenIcon,
+  BuildingIcon,
+  CameraIcon,
+  CheckIcon,
+  CircleAlertIcon,
+  ClockIcon,
+  EyeOffIcon,
+  FileTextIcon,
+  KeyIcon,
+  LinkIcon,
+  LockIcon,
+  MicIcon,
+  MicOffIcon,
+  PackageIcon,
   PhoneIcon,
-  ShieldXIcon,
+  RupeeIcon,
+  ShieldExclamationIcon,
+  ShieldIcon,
+  SmartphoneIcon,
   SpeakerIcon,
+  SpinnerIcon,
   StopSquareIcon,
+  UndoIcon,
+  VideoIcon,
+  WarningTriangleIcon,
 } from "../components/Icons";
 import { ResultCard } from "../components/ResultCard";
 import {
@@ -155,21 +153,21 @@ const WARNING_SIGNS: WarningSignOption[] = [
 function WarningIcon({ kind }: { kind: WarningSignOption["icon"] }) {
   switch (kind) {
     case "arrest":
-      return <ShieldAlert className="w-5 h-5 shrink-0" aria-hidden="true" />;
+      return <ShieldExclamationIcon className="w-6 h-6 shrink-0" />;
     case "video":
-      return <Video className="w-5 h-5 shrink-0" aria-hidden="true" />;
+      return <VideoIcon className="w-6 h-6 shrink-0" />;
     case "secret":
-      return <EyeOff className="w-5 h-5 shrink-0" aria-hidden="true" />;
+      return <EyeOffIcon className="w-6 h-6 shrink-0" />;
     case "money":
-      return <IndianRupee className="w-5 h-5 shrink-0" aria-hidden="true" />;
+      return <RupeeIcon className="w-6 h-6 shrink-0" />;
     case "otp":
-      return <KeyRound className="w-5 h-5 shrink-0" aria-hidden="true" />;
+      return <KeyIcon className="w-6 h-6 shrink-0" />;
     case "deadline":
-      return <Clock className="w-5 h-5 shrink-0" aria-hidden="true" />;
+      return <ClockIcon className="w-6 h-6 shrink-0" />;
     case "app":
-      return <Smartphone className="w-5 h-5 shrink-0" aria-hidden="true" />;
+      return <SmartphoneIcon className="w-6 h-6 shrink-0" />;
     case "parcel":
-      return <Package className="w-5 h-5 shrink-0" aria-hidden="true" />;
+      return <PackageIcon className="w-6 h-6 shrink-0" />;
   }
 }
 
@@ -509,11 +507,16 @@ export function CheckScreen({
       <section
         role="alert"
         aria-live="assertive"
-        className="rounded-2xl bg-[#C0261C] text-white p-6 space-y-6 border-2 border-[#0F1F2E]"
+        className="fs-live-alert p-6 sm:p-8 space-y-6"
       >
-        <div className="space-y-3">
-          <ShieldXIcon className="w-16 h-16 text-white" />
-          <h1 className="text-[48px] sm:text-[60px] font-bold leading-none tracking-tight">
+        <div className="space-y-4">
+          <span
+            className="w-16 h-16 rounded-[16px] bg-white flex items-center justify-center"
+            style={{ color: "var(--red)" }}
+          >
+            <ShieldExclamationIcon className="w-9 h-9" />
+          </span>
+          <h1 className="text-[48px] sm:text-[60px] font-extrabold leading-none tracking-tight">
             {LIVE_CALL_COPY.alertTitle}
           </h1>
           <p className="text-[26px] font-bold leading-tight">
@@ -525,9 +528,13 @@ export function CheckScreen({
           {LIVE_CALL_COPY.alertSteps.map((step, i) => (
             <li
               key={i}
-              className="rounded-xl bg-black/25 px-4 py-3.5 flex items-center gap-3 text-[1.2rem] font-bold"
+              className="rounded-[14px] px-4 py-3.5 flex items-center gap-3.5 text-[1.2rem] font-bold"
+              style={{ backgroundColor: "rgba(255, 255, 255, 0.12)" }}
             >
-              <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#C0261C] flex items-center justify-center tabular-nums">
+              <span
+                className="shrink-0 w-9 h-9 rounded-full bg-white flex items-center justify-center font-extrabold tabular-nums"
+                style={{ color: "var(--red)" }}
+              >
                 {i + 1}
               </span>
               <span>{step}</span>
@@ -538,7 +545,8 @@ export function CheckScreen({
         <div className="space-y-3 pt-1">
           <a
             href={`tel:${HELPLINE_NUMBER}`}
-            className="w-full min-h-[64px] px-6 py-4 rounded-xl bg-white hover:bg-[#F4F7F9] text-[#C0261C] text-[1.25rem] font-bold flex items-center justify-center gap-3 animate-alert-ring transition-colors"
+            className="w-full min-h-[64px] px-6 py-4 rounded-[14px] bg-white text-[1.25rem] font-extrabold flex items-center justify-center gap-3 animate-alert-ring transition-colors"
+            style={{ color: "var(--red)" }}
           >
             <PhoneIcon className="w-7 h-7 shrink-0" />
             <span>{LIVE_CALL_COPY.call1930Label}</span>
@@ -547,7 +555,8 @@ export function CheckScreen({
           {trusted && trustedTel && (
             <a
               href={trustedTel}
-              className="w-full min-h-[56px] px-5 py-3 rounded-xl bg-[#0B2545] hover:bg-[#133866] text-white border-2 border-white font-bold flex items-center justify-center gap-2.5 transition-colors"
+              className="w-full min-h-[56px] px-5 py-3 rounded-[14px] text-white border-[1.5px] border-white font-bold flex items-center justify-center gap-2.5 transition-colors"
+              style={{ backgroundColor: "var(--navy)" }}
             >
               <PhoneIcon className="w-6 h-6 shrink-0" />
               <span>
@@ -562,7 +571,8 @@ export function CheckScreen({
             <button
               type="button"
               onClick={handleReadAlertAloud}
-              className="min-h-[56px] px-5 py-3 rounded-xl bg-black/25 hover:bg-black/40 text-white border-2 border-white font-bold flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
+              className="min-h-[56px] px-5 py-3 rounded-[14px] text-white border-[1.5px] border-white font-bold flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
+              style={{ backgroundColor: "rgba(255, 255, 255, 0.14)" }}
             >
               <SpeakerIcon className="w-6 h-6 shrink-0" />
               <span>{LIVE_CALL_COPY.readAloudLabel}</span>
@@ -575,7 +585,8 @@ export function CheckScreen({
                   stopSpeaking();
                   setIsAlertSpeaking(false);
                 }}
-                className="min-h-[56px] px-5 py-3 rounded-xl bg-white text-[#0F1F2E] font-bold flex items-center justify-center gap-2.5 cursor-pointer"
+                className="min-h-[56px] px-5 py-3 rounded-[14px] bg-white font-bold flex items-center justify-center gap-2.5 cursor-pointer"
+                style={{ color: "var(--ink)" }}
               >
                 <StopSquareIcon className="w-5 h-5 shrink-0" />
                 <span>Stop reading</span>
@@ -588,7 +599,8 @@ export function CheckScreen({
                   setIsAlertSpeaking(false);
                   setDismissedChecklistAlert(true);
                 }}
-                className="min-h-[56px] px-5 py-3 rounded-xl bg-black/25 hover:bg-black/40 text-white border-2 border-white font-bold cursor-pointer transition-colors"
+                className="min-h-[56px] px-5 py-3 rounded-[14px] text-white border-[1.5px] border-white font-bold cursor-pointer transition-colors"
+                style={{ backgroundColor: "rgba(255, 255, 255, 0.14)" }}
               >
                 Tell us more
               </button>
@@ -596,7 +608,10 @@ export function CheckScreen({
           </div>
 
           {alertSpeechNotice && (
-            <p className="rounded-xl bg-white text-[#0F1F2E] px-4 py-3 font-bold">
+            <p
+              className="rounded-[14px] bg-white px-4 py-3 font-bold"
+              style={{ color: "var(--ink)" }}
+            >
               {alertSpeechNotice}
             </p>
           )}
@@ -609,7 +624,7 @@ export function CheckScreen({
             setIsAlertSpeaking(false);
             handleClearAll();
           }}
-          className="w-full min-h-[52px] px-4 py-2.5 rounded-xl bg-transparent hover:bg-black/20 text-white border-2 border-white/70 font-bold cursor-pointer"
+          className="w-full min-h-[52px] px-4 py-2.5 rounded-[14px] bg-transparent text-white border-[1.5px] border-white/80 font-bold cursor-pointer"
         >
           Clear signs and go back
         </button>
@@ -618,134 +633,300 @@ export function CheckScreen({
   }
 
   return (
-    <div className="space-y-6">
-      {/* Hero Section */}
-      <section className="rounded-2xl border border-[#D8E1EA] bg-gradient-to-br from-white via-[#F8FAFC] to-[#EEF6FF] p-5 sm:p-7 space-y-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="space-y-2 max-w-2xl">
-            <h1 className="text-[30px] sm:text-[38px] font-bold tracking-tight text-[#0F1F2E] leading-tight">
-              Is this a scam?
-            </h1>
-            <p className="text-[#334155] leading-relaxed">
-              Check a call, message or link. It’s free and private.
-            </p>
-          </div>
-          <div
-            aria-hidden="true"
-            className="hidden sm:flex w-14 h-14 rounded-2xl bg-[#0B2545] text-white items-center justify-center shrink-0"
+    <div className="space-y-6 sm:space-y-8">
+      {/* Hero with subtle top-right pale-blue glow behind the page title only */}
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute -top-12 -right-8 w-64 h-64 sm:w-80 sm:h-80 rounded-full blur-3xl opacity-60 -z-10"
+          style={{ backgroundColor: "#DCE8FF" }}
+        />
+
+        <div className="space-y-3">
+          <h1
+            className="text-[40px] sm:text-[52px] font-extrabold tracking-tight leading-[1.08]"
+            style={{ color: "var(--ink)" }}
           >
-            <ShieldCheck className="w-8 h-8" />
+            Is this a scam?
+          </h1>
+          <p className="leading-relaxed" style={{ color: "var(--ink-2)" }}>
+            Check a call, message or link. It’s free and private.
+          </p>
+
+          {/* Three small trust badges with icons */}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border text-[0.82rem] font-bold"
+              style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+            >
+              <CheckIcon
+                className="w-4 h-4 shrink-0"
+                style={{ color: "var(--green)" }}
+              />
+              <span>Free</span>
+            </span>
+
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border text-[0.82rem] font-bold"
+              style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+            >
+              <LockIcon
+                className="w-4 h-4 shrink-0"
+                style={{ color: "var(--navy)" }}
+              />
+              <span>Private</span>
+            </span>
+
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border text-[0.82rem] font-bold"
+              style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+            >
+              <SmartphoneIcon
+                className="w-4 h-4 shrink-0"
+                style={{ color: "var(--navy)" }}
+              />
+              <span>Works on any phone</span>
+            </span>
           </div>
         </div>
+      </div>
 
-        {/* Warm reassurance strip */}
-        <div className="rounded-xl bg-[#FEF9E7] border border-[#F3D078] px-4 py-3 flex items-start gap-3 text-[#5C3D00]">
-          <ShieldAlert
-            className="w-6 h-6 shrink-0 mt-0.5 text-[#A65A00]"
-            aria-hidden="true"
-          />
-          <p className="font-bold leading-snug text-[0.95rem]">
-            If someone is on the line with you right now: HANG UP. Real police
-            never arrest anyone over a video call.
-          </p>
-        </div>
+      {/* Full-width Yellow Warning Banner */}
+      <div className="fs-warning-banner px-5 py-4 flex items-start gap-3.5">
+        <CircleAlertIcon
+          className="w-6 h-6 shrink-0 mt-0.5"
+          style={{ color: "var(--yellow-ink)" }}
+        />
+        <p className="font-bold leading-snug">
+          If someone is on the line with you right now: HANG UP. Real police
+          never arrest anyone over a video call.
+        </p>
+      </div>
 
-        {/* Clear Home Menu */}
-        {showHeroAndUrgentActions && onNavigate && (
-          <nav aria-label="Home quick menu" className="space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  const prefersReduced = window.matchMedia?.(
-                    "(prefers-reduced-motion: reduce)"
-                  ).matches;
-                  textareaRef.current?.scrollIntoView({
-                    behavior: prefersReduced ? "auto" : "smooth",
-                    block: "center",
-                  });
-                  textareaRef.current?.focus();
-                }}
-                className="min-h-[64px] px-4 py-3 rounded-xl bg-white hover:bg-[#EFF6FF] text-[#0F1F2E] border-2 border-[#0B4F9E] font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
-              >
-                <span className="w-10 h-10 rounded-lg bg-[#DBEAFE] text-[#0B4F9E] flex items-center justify-center shrink-0">
-                  <ShieldAlert className="w-5 h-5" aria-hidden="true" />
+      {/* Home Action Cards */}
+      {showHeroAndUrgentActions && onNavigate && (
+        <nav aria-label="Home quick menu" className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <button
+              type="button"
+              onClick={() => onNavigate("live")}
+              className="fs-card-interactive min-h-[76px] p-4 text-[#0B1220] flex items-center justify-between gap-3 text-left cursor-pointer"
+            >
+              <span className="flex items-center gap-3.5 min-w-0">
+                <span
+                  className="w-11 h-11 rounded-[12px] text-white flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: "var(--navy)" }}
+                >
+                  <PhoneIcon className="w-5 h-5" />
                 </span>
-                <span className="leading-snug">Check a call or message</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate("emergency")}
-                className="min-h-[64px] px-4 py-3 rounded-xl bg-[#C0261C] hover:bg-[#991B1B] text-white font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
-              >
-                <span className="w-10 h-10 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0">
-                  <AlertTriangle className="w-5 h-5" aria-hidden="true" />
+                <span className="min-w-0">
+                  <span className="block font-bold leading-snug">
+                    I’m on a call right now
+                  </span>
+                  <span
+                    className="block text-[0.82rem] leading-snug"
+                    style={{ color: "var(--ink-2)" }}
+                  >
+                    Quick 7-question scam check
+                  </span>
                 </span>
-                <span className="leading-snug">
-                  I already sent money or shared an OTP
-                </span>
-              </button>
+              </span>
+              <ArrowRightIcon
+                className="w-5 h-5 shrink-0"
+                style={{ color: "var(--ink-2)" }}
+              />
+            </button>
 
-              <button
-                type="button"
-                onClick={() => onNavigate("live")}
-                className="min-h-[64px] px-4 py-3 rounded-xl bg-[#0B2545] hover:bg-[#133866] text-white font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
-              >
-                <span className="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-                  <PhoneCall className="w-5 h-5" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => {
+                const prefersReduced = window.matchMedia?.(
+                  "(prefers-reduced-motion: reduce)"
+                ).matches;
+                textareaRef.current?.scrollIntoView({
+                  behavior: prefersReduced ? "auto" : "smooth",
+                  block: "center",
+                });
+                textareaRef.current?.focus();
+              }}
+              className="fs-card-interactive min-h-[76px] p-4 text-[#0B1220] flex items-center justify-between gap-3 text-left cursor-pointer"
+            >
+              <span className="flex items-center gap-3.5 min-w-0">
+                <span
+                  className="w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: "var(--icon-tile)",
+                    color: "var(--navy)",
+                  }}
+                >
+                  <ShieldIcon className="w-5 h-5" />
                 </span>
-                <span className="leading-snug">I’m on a call right now</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate("real-company")}
-                className="min-h-[64px] px-4 py-3 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
-              >
-                <span className="w-10 h-10 rounded-lg bg-[#F4F7F9] text-[#0B2545] flex items-center justify-center shrink-0">
-                  <Building2 className="w-5 h-5" aria-hidden="true" />
+                <span className="min-w-0">
+                  <span className="block font-bold leading-snug">
+                    Check a call or message
+                  </span>
+                  <span
+                    className="block text-[0.82rem] leading-snug"
+                    style={{ color: "var(--ink-2)" }}
+                  >
+                    Paste text, link, or screenshot
+                  </span>
                 </span>
-                <span className="leading-snug">Call the real company</span>
-              </button>
+              </span>
+              <ArrowRightIcon
+                className="w-5 h-5 shrink-0"
+                style={{ color: "var(--ink-2)" }}
+              />
+            </button>
 
-              <button
-                type="button"
-                onClick={() => onNavigate("evidence")}
-                className="min-h-[64px] px-4 py-3 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
-              >
-                <span className="w-10 h-10 rounded-lg bg-[#F4F7F9] text-[#0B2545] flex items-center justify-center shrink-0">
-                  <FileText className="w-5 h-5" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => onNavigate("emergency")}
+              className="min-h-[76px] p-4 rounded-[20px] border-[1.5px] flex items-center justify-between gap-3 text-left cursor-pointer transition-all"
+              style={{
+                backgroundColor: "var(--red-tint)",
+                borderColor: "var(--red-line)",
+                color: "var(--ink)",
+                boxShadow: "0 6px 24px rgba(27, 47, 138, 0.06)",
+              }}
+            >
+              <span className="flex items-center gap-3.5 min-w-0">
+                <span
+                  className="w-11 h-11 rounded-[12px] text-white flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: "var(--red)" }}
+                >
+                  <WarningTriangleIcon className="w-5 h-5" />
                 </span>
-                <span className="leading-snug">Save scam details</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate("learn")}
-                className="min-h-[64px] px-4 py-3 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center gap-3 text-left cursor-pointer transition-colors"
-              >
-                <span className="w-10 h-10 rounded-lg bg-[#F4F7F9] text-[#0B6E4F] flex items-center justify-center shrink-0">
-                  <BookOpen className="w-5 h-5" aria-hidden="true" />
+                <span className="min-w-0">
+                  <span className="block font-bold leading-snug">
+                    I already sent money or shared an OTP
+                  </span>
+                  <span
+                    className="block text-[0.82rem] leading-snug"
+                    style={{ color: "var(--yellow-ink)" }}
+                  >
+                    Open the 7-step recovery tracker
+                  </span>
                 </span>
-                <span className="leading-snug">Learn</span>
-              </button>
-            </div>
-          </nav>
-        )}
-      </section>
+              </span>
+              <ArrowRightIcon
+                className="w-5 h-5 shrink-0"
+                style={{ color: "var(--red)" }}
+              />
+            </button>
 
-      {/* Two-Column Checker + Warning Signs Checklist */}
+            <button
+              type="button"
+              onClick={() => onNavigate("real-company")}
+              className="fs-card-interactive min-h-[76px] p-4 text-[#0B1220] flex items-center justify-between gap-3 text-left cursor-pointer"
+            >
+              <span className="flex items-center gap-3.5 min-w-0">
+                <span
+                  className="w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: "var(--icon-tile)",
+                    color: "var(--navy)",
+                  }}
+                >
+                  <BuildingIcon className="w-5 h-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-bold leading-snug">
+                    Call the real company
+                  </span>
+                  <span
+                    className="block text-[0.82rem] leading-snug"
+                    style={{ color: "var(--ink-2)" }}
+                  >
+                    Reach bank or courier safely
+                  </span>
+                </span>
+              </span>
+              <ArrowRightIcon
+                className="w-5 h-5 shrink-0"
+                style={{ color: "var(--ink-2)" }}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate("evidence")}
+              className="fs-card-interactive min-h-[76px] p-4 text-[#0B1220] flex items-center justify-between gap-3 text-left cursor-pointer"
+            >
+              <span className="flex items-center gap-3.5 min-w-0">
+                <span
+                  className="w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: "var(--icon-tile)",
+                    color: "var(--navy)",
+                  }}
+                >
+                  <FileTextIcon className="w-5 h-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-bold leading-snug">
+                    Save scam details
+                  </span>
+                  <span
+                    className="block text-[0.82rem] leading-snug"
+                    style={{ color: "var(--ink-2)" }}
+                  >
+                    Private evidence note on phone
+                  </span>
+                </span>
+              </span>
+              <ArrowRightIcon
+                className="w-5 h-5 shrink-0"
+                style={{ color: "var(--ink-2)" }}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate("learn")}
+              className="fs-card-interactive min-h-[76px] p-4 text-[#0B1220] flex items-center justify-between gap-3 text-left cursor-pointer"
+            >
+              <span className="flex items-center gap-3.5 min-w-0">
+                <span
+                  className="w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: "var(--icon-tile)",
+                    color: "var(--green)",
+                  }}
+                >
+                  <BookOpenIcon className="w-5 h-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-bold leading-snug">Learn</span>
+                  <span
+                    className="block text-[0.82rem] leading-snug"
+                    style={{ color: "var(--ink-2)" }}
+                  >
+                    Common scams &amp; 5-step quiz
+                  </span>
+                </span>
+              </span>
+              <ArrowRightIcon
+                className="w-5 h-5 shrink-0"
+                style={{ color: "var(--ink-2)" }}
+              />
+            </button>
+          </div>
+        </nav>
+      )}
+
+      {/* Two-Column Checker + Warning Signs Checklist (1 col below 768px, 2 col >= 768px) */}
       <form
         onSubmit={handleSubmit}
-        className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+        className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start"
       >
         {/* Left column: Input Card */}
-        <div className="lg:col-span-7 rounded-2xl border border-[#D8E1EA] bg-white p-5 sm:p-6 space-y-5">
+        <div className="md:col-span-7 fs-card space-y-5">
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="scam-message-input"
-              className="font-bold text-[#0F1F2E]"
+              className="font-bold"
+              style={{ color: "var(--ink)" }}
             >
               What is the caller saying? Type or paste it here.
             </label>
@@ -753,9 +934,10 @@ export function CheckScreen({
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="min-h-[44px] px-3 rounded-xl text-[0.85rem] font-bold text-[#334155] hover:bg-[#F4F7F9] flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="min-h-[52px] px-3 rounded-[14px] text-[0.85rem] font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
+                style={{ color: "var(--ink-2)" }}
               >
-                <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                <UndoIcon className="w-4 h-4" />
                 <span>Clear</span>
               </button>
             )}
@@ -769,13 +951,18 @@ export function CheckScreen({
             onChange={(e) => setMessageText(e.target.value)}
             onPaste={handlePasteImage}
             placeholder="Example: They said I am under arrest and must pay money to clear my name."
-            className="w-full rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-[#F8FAFC] p-4 text-[#0F1F2E] leading-relaxed resize-y"
+            className="w-full rounded-[14px] border-[1.5px] p-4 leading-relaxed resize-y"
+            style={{
+              backgroundColor: "var(--page)",
+              borderColor: "var(--line)",
+              color: "var(--ink)",
+            }}
           />
 
           {liveSensitivePreview && (
             <div
               role="status"
-              className="rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-[#0F1F2E] font-bold text-[0.9rem]"
+              className="fs-warning-banner px-4 py-3 font-bold text-[0.9rem]"
             >
               {CHECK_SCREEN_COPY.sensitiveMaskedNotice}
             </div>
@@ -786,16 +973,19 @@ export function CheckScreen({
             <button
               type="button"
               onClick={handleToggleVoice}
-              className={`min-h-[52px] px-4 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors border ${
+              className={
                 isListening
-                  ? "bg-[#C0261C] border-[#C0261C] text-white"
-                  : "bg-[#F8FAFC] border-[#D8E1EA] text-[#0F1F2E] hover:bg-[#EFF6FF]"
-              }`}
+                  ? "fs-btn-danger px-4 py-2.5 flex items-center justify-center gap-2 cursor-pointer"
+                  : "fs-btn-secondary px-4 py-2.5 flex items-center justify-center gap-2 cursor-pointer"
+              }
             >
               {isListening ? (
-                <MicOff className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <MicOffIcon className="w-5 h-5 shrink-0" />
               ) : (
-                <Mic className="w-5 h-5 text-[#0B4F9E] shrink-0" aria-hidden="true" />
+                <MicIcon
+                  className="w-5 h-5 shrink-0"
+                  style={{ color: "var(--navy)" }}
+                />
               )}
               <span>
                 {isListening
@@ -804,8 +994,11 @@ export function CheckScreen({
               </span>
             </button>
 
-            <label className="min-h-[52px] px-4 py-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0F1F2E] border border-[#D8E1EA] font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors">
-              <Camera className="w-5 h-5 text-[#0B4F9E] shrink-0" aria-hidden="true" />
+            <label className="fs-btn-secondary px-4 py-2.5 flex items-center justify-center gap-2 cursor-pointer">
+              <CameraIcon
+                className="w-5 h-5 shrink-0"
+                style={{ color: "var(--navy)" }}
+              />
               <span>{CHECK_SCREEN_COPY.screenshotButton}</span>
               <input
                 ref={fileInputRef}
@@ -821,22 +1014,40 @@ export function CheckScreen({
           {speechNotice && (
             <p
               role="status"
-              className="rounded-xl border border-[#D8E1EA] bg-[#F8FAFC] px-4 py-3 text-[#0F1F2E] text-[0.9rem]"
+              className="rounded-[14px] border px-4 py-3 text-[0.9rem]"
+              style={{
+                borderColor: "var(--line)",
+                backgroundColor: "var(--page)",
+                color: "var(--ink)",
+              }}
             >
               {speechNotice}
             </p>
           )}
 
           {imageFile && (
-            <div className="rounded-xl border border-[#0B4F9E] bg-[#EFF6FF] p-3.5 space-y-3">
+            <div
+              className="rounded-[14px] border p-3.5 space-y-3"
+              style={{
+                borderColor: "var(--blue)",
+                backgroundColor: "var(--blue-tint)",
+              }}
+            >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="font-bold text-[#0F1F2E] text-[0.9rem] break-all">
+                <span
+                  className="font-bold text-[0.9rem] break-all"
+                  style={{ color: "var(--ink)" }}
+                >
                   Screenshot added: {imageFile.name}
                 </span>
                 <button
                   type="button"
                   onClick={handleRemoveImage}
-                  className="min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-[#C0261C] text-[#C0261C] font-bold text-[0.85rem] cursor-pointer"
+                  className="min-h-[52px] px-3.5 py-1.5 rounded-[14px] bg-white border-[1.5px] font-bold text-[0.85rem] cursor-pointer"
+                  style={{
+                    borderColor: "var(--red-line)",
+                    color: "var(--red)",
+                  }}
                 >
                   Remove
                 </button>
@@ -846,9 +1057,10 @@ export function CheckScreen({
                   <img
                     src={imagePreviewUrl}
                     alt="Selected screenshot preview"
-                    className="max-h-40 rounded-lg border border-[#CBD5E1] object-contain bg-white"
+                    className="max-h-40 rounded-[12px] border object-contain bg-white"
+                    style={{ borderColor: "var(--line)" }}
                   />
-                  <p className="text-[0.8rem] text-[#334155]">
+                  <p className="text-[0.8rem]" style={{ color: "var(--ink-2)" }}>
                     Shown only while checking. Never saved on your phone or server.
                   </p>
                 </div>
@@ -859,7 +1071,7 @@ export function CheckScreen({
           {imagePreviewError && (
             <p
               role="status"
-              className="rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-[#0F1F2E] font-bold text-[0.9rem]"
+              className="fs-warning-banner px-4 py-3 font-bold text-[0.9rem]"
             >
               {imagePreviewError}
             </p>
@@ -869,9 +1081,13 @@ export function CheckScreen({
           <div className="space-y-2 pt-1">
             <label
               htmlFor="scam-link-input"
-              className="flex items-center gap-2 font-bold text-[#0F1F2E] text-[0.95rem]"
+              className="flex items-center gap-2 font-bold text-[0.95rem]"
+              style={{ color: "var(--ink)" }}
             >
-              <Link2 className="w-4 h-4 text-[#0B4F9E] shrink-0" aria-hidden="true" />
+              <LinkIcon
+                className="w-4 h-4 shrink-0"
+                style={{ color: "var(--navy)" }}
+              />
               <span>{CHECK_SCREEN_COPY.linkLabel}</span>
             </label>
             <input
@@ -881,15 +1097,22 @@ export function CheckScreen({
               value={linkText}
               onChange={(e) => setLinkText(e.target.value)}
               placeholder={CHECK_SCREEN_COPY.linkPlaceholder}
-              className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-[#F8FAFC] px-4 py-2.5 text-[#0F1F2E]"
+              className="w-full min-h-[52px] rounded-[14px] border-[1.5px] px-4 py-2.5"
+              style={{
+                backgroundColor: "var(--page)",
+                borderColor: "var(--line)",
+                color: "var(--ink)",
+              }}
             />
-            <p className="text-[0.8rem] text-[#334155]">
+            <p className="text-[0.8rem]" style={{ color: "var(--ink-2)" }}>
               {CHECK_SCREEN_COPY.linkSafeNote1}{" "}
-              <span className="font-bold">{CHECK_SCREEN_COPY.linkSafeNote2}</span>
+              <span className="font-bold" style={{ color: "var(--ink)" }}>
+                {CHECK_SCREEN_COPY.linkSafeNote2}
+              </span>
             </p>
 
             {liveLinkPreview && liveLinkPreview.reasons.length > 0 && (
-              <div className="rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-3.5 py-2.5 text-[0.85rem] text-[#0F1F2E] space-y-1">
+              <div className="fs-warning-banner px-3.5 py-2.5 text-[0.85rem] space-y-1">
                 <p className="font-bold">Link warning signs spotted:</p>
                 <ul className="list-disc pl-5 space-y-0.5">
                   {liveLinkPreview.reasons.map((r, i) => (
@@ -900,12 +1123,15 @@ export function CheckScreen({
             )}
           </div>
 
-          {/* Try an example chips */}
+          {/* Try an example pill-shaped outlined chips */}
           <div className="space-y-2">
-            <p className="text-[0.85rem] font-bold text-[#334155]">
+            <p
+              className="text-[0.85rem] font-bold"
+              style={{ color: "var(--ink-2)" }}
+            >
               Try an example
             </p>
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap gap-2">
               {SAMPLE_MESSAGES.map((sample) => (
                 <button
                   key={sample.id}
@@ -914,7 +1140,7 @@ export function CheckScreen({
                     setMessageText(sample.text);
                     if (sample.link) setLinkText(sample.link);
                   }}
-                  className="min-h-[52px] px-3.5 py-2 rounded-xl bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0F1F2E] border border-[#D8E1EA] text-[0.85rem] font-bold cursor-pointer transition-colors text-left"
+                  className="fs-chip px-4 py-2 text-[0.85rem] cursor-pointer text-left"
                 >
                   {sample.label}
                 </button>
@@ -922,36 +1148,59 @@ export function CheckScreen({
             </div>
           </div>
 
-          {/* Loading banner */}
+          {/* Loading reassuring banner */}
           <div aria-live="polite">
             {isChecking && (
-              <div className="rounded-xl border border-[#0B4F9E] bg-[#EFF6FF] p-4 flex items-center gap-3 text-[#0B2545] font-bold">
-                <Loader2 className="w-6 h-6 animate-spin shrink-0" aria-hidden="true" />
+              <div
+                className="rounded-[14px] border p-4 flex items-center gap-3 font-bold"
+                style={{
+                  borderColor: "var(--blue)",
+                  backgroundColor: "var(--blue-tint)",
+                  color: "var(--ink)",
+                }}
+              >
+                <SpinnerIcon
+                  className="w-5 h-5 shrink-0"
+                  style={{ color: "var(--navy)" }}
+                />
                 <span>{CHECK_SCREEN_COPY.loadingText}</span>
               </div>
             )}
           </div>
 
-          {/* Primary Check Now button */}
+          {/* Primary Check Now button (navy, 56px high, 14px radius, #C9D3E6 disabled) */}
           <button
             type="submit"
             disabled={!hasAnyInput || isChecking}
-            className="w-full min-h-[60px] px-6 py-3.5 rounded-xl bg-[#0B4F9E] hover:bg-[#093C7A] disabled:bg-[#CBD5E1] disabled:text-[#475569] disabled:cursor-not-allowed text-white text-[1.1rem] font-bold cursor-pointer transition-colors"
+            className="fs-btn-primary w-full px-6 py-3.5 text-[1.05rem] flex items-center justify-center gap-2.5 cursor-pointer"
           >
-            {isChecking ? CHECK_SCREEN_COPY.loadingText : "Check Now"}
+            {isChecking ? (
+              <>
+                <SpinnerIcon className="w-5 h-5 shrink-0" />
+                <span>Checking... this takes a few seconds.</span>
+              </>
+            ) : (
+              <span>Check now</span>
+            )}
           </button>
 
           {/* Privacy & Learn link */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[0.8rem] text-[#334155]">
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[0.82rem]"
+            style={{ color: "var(--ink-2)" }}
+          >
             <span className="flex items-center gap-1.5">
-              <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Your messages stay on your phone, except for the check itself.</span>
+              <LockIcon className="w-4 h-4 shrink-0" />
+              <span>
+                Your messages stay on your phone, except for the check itself.
+              </span>
             </span>
             {onNavigate && (
               <button
                 type="button"
                 onClick={() => onNavigate("learn")}
-                className="font-bold text-[#0F1F2E] underline underline-offset-4 cursor-pointer min-h-[44px]"
+                className="font-bold underline underline-offset-4 cursor-pointer min-h-[52px]"
+                style={{ color: "var(--navy)" }}
               >
                 Learn the common scams
               </button>
@@ -959,14 +1208,20 @@ export function CheckScreen({
           </div>
         </div>
 
-        {/* Right column: Tappable Warning Signs Checklist */}
-        <div className="lg:col-span-5 space-y-3">
+        {/* Right column: Tappable Warning Signs Checklist (56px icon tile, --blue-tint + 2px --blue border when selected) */}
+        <div className="md:col-span-5 space-y-4">
           <div className="flex items-baseline justify-between gap-2">
-            <h2 className="font-bold text-[#0F1F2E]">
+            <h2
+              className="font-extrabold tracking-tight"
+              style={{ color: "var(--ink)" }}
+            >
               Or tap any warning signs you see
             </h2>
             {selectedSigns.length > 0 && (
-              <span className="text-[0.85rem] font-bold text-[#0B4F9E] tabular-nums">
+              <span
+                className="text-[0.85rem] font-bold tabular-nums"
+                style={{ color: "var(--blue)" }}
+              >
                 {selectedSigns.length} tapped
               </span>
             )}
@@ -981,19 +1236,33 @@ export function CheckScreen({
                   type="button"
                   onClick={() => toggleSign(sign.id)}
                   aria-pressed={selected}
-                  className={`w-full min-h-[60px] p-3.5 rounded-2xl border-2 text-left flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                  className={
                     selected
-                      ? "bg-[#EFF6FF] border-[#1D4ED8] text-[#0F1F2E]"
-                      : "bg-white border-[#D8E1EA] text-[#0F1F2E] hover:border-[#94A3B8]"
-                  }`}
+                      ? "w-full min-h-[72px] p-4 rounded-[20px] border-2 text-left flex items-center justify-between gap-3.5 cursor-pointer transition-all"
+                      : "fs-card-interactive w-full min-h-[72px] p-4 text-left flex items-center justify-between gap-3.5 cursor-pointer"
+                  }
+                  style={
+                    selected
+                      ? {
+                          backgroundColor: "var(--blue-tint)",
+                          borderColor: "var(--blue)",
+                          color: "var(--ink)",
+                          boxShadow: "0 6px 24px rgba(27, 47, 138, 0.08)",
+                        }
+                      : { color: "var(--ink)" }
+                  }
                 >
-                  <span className="flex items-center gap-3 min-w-0">
+                  <span className="flex items-center gap-3.5 min-w-0">
                     <span
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                      className="w-14 h-14 rounded-[14px] flex items-center justify-center shrink-0"
+                      style={
                         selected
-                          ? "bg-[#DBEAFE] text-[#1D4ED8]"
-                          : "bg-[#F4F7F9] text-[#334155]"
-                      }`}
+                          ? { backgroundColor: "var(--navy)", color: "#FFFFFF" }
+                          : {
+                              backgroundColor: "var(--icon-tile)",
+                              color: "var(--navy)",
+                            }
+                      }
                     >
                       <WarningIcon kind={sign.icon} />
                     </span>
@@ -1004,13 +1273,21 @@ export function CheckScreen({
 
                   <span
                     aria-hidden="true"
-                    className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                    className="w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0"
+                    style={
                       selected
-                        ? "bg-[#1D4ED8] border-[#1D4ED8] text-white"
-                        : "bg-white border-[#CBD5E1]"
-                    }`}
+                        ? {
+                            backgroundColor: "var(--blue)",
+                            borderColor: "var(--blue)",
+                            color: "#FFFFFF",
+                          }
+                        : {
+                            backgroundColor: "#FFFFFF",
+                            borderColor: "#CBD5E1",
+                          }
+                    }
                   >
-                    {selected && <Check className="w-4 h-4 stroke-[3]" />}
+                    {selected && <CheckIcon className="w-4 h-4" />}
                   </span>
                 </button>
               );
@@ -1020,14 +1297,16 @@ export function CheckScreen({
           {selectedSigns.length > 0 && (
             <div
               aria-live="polite"
-              className="rounded-2xl border-2 border-[#FCD34D] bg-[#FFFBEB] p-4 space-y-2"
+              className="fs-warning-banner p-4 space-y-1.5"
             >
-              <div className="flex items-center justify-between gap-2 font-bold text-[#0F1F2E]">
+              <div className="flex items-center justify-between gap-2 font-bold">
                 <span>Warning signs spotted</span>
-                <span className="tabular-nums">{tappedRiskScore} / 100</span>
+                <span className="font-mono tabular-nums">
+                  {tappedRiskScore} / 100
+                </span>
               </div>
-              <p className="text-[0.85rem] text-[#0F1F2E]">
-                Tap <strong>Check Now</strong> to get your full step-by-step
+              <p className="text-[0.85rem]">
+                Tap <strong>Check now</strong> to get your full step-by-step
                 result, or tick 3 signs if you are on a call right now.
               </p>
             </div>

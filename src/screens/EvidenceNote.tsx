@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Download, Lock, Trash2 } from "lucide-react";
 import {
   CheckIcon,
   CopyIcon,
+  DownloadIcon,
+  LockIcon,
   ShareIcon,
+  TrashIcon,
   WarningTriangleIcon,
 } from "../components/Icons";
 import {
@@ -166,37 +168,52 @@ export function EvidenceNoteScreen() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sm:space-y-8">
       <div className="space-y-2">
-        <h1 className="text-[28px] sm:text-[34px] font-bold tracking-tight text-[#0F1F2E]">
+        <h1
+          className="text-[34px] sm:text-[42px] font-extrabold tracking-tight leading-tight"
+          style={{ color: "var(--ink)" }}
+        >
           {EVIDENCE_NOTE_COPY.title}
         </h1>
-        <p className="text-[#334155] leading-relaxed">
+        <p className="leading-relaxed" style={{ color: "var(--ink-2)" }}>
           {EVIDENCE_NOTE_COPY.subtitle}
         </p>
       </div>
 
       {/* Prominent warning: never type OTP, card, Aadhaar, or PIN */}
-      <div className="rounded-2xl border-2 border-[#C0261C] bg-[#FEF2F2] p-4 sm:p-5 flex items-start gap-3 text-[#0F1F2E]">
-        <WarningTriangleIcon className="w-7 h-7 text-[#C0261C] shrink-0 mt-0.5" />
-        <p className="font-bold leading-snug">{EVIDENCE_NOTE_COPY.warning}</p>
+      <div
+        className="rounded-[20px] border-2 p-5 flex items-start gap-3.5"
+        style={{
+          borderColor: "var(--red-line)",
+          backgroundColor: "var(--red-tint)",
+          color: "var(--ink)",
+        }}
+      >
+        <div
+          className="shrink-0 w-10 h-10 rounded-[12px] text-white flex items-center justify-center"
+          style={{ backgroundColor: "var(--red)" }}
+        >
+          <WarningTriangleIcon className="w-5 h-5" />
+        </div>
+        <p className="font-bold leading-snug pt-0.5">
+          {EVIDENCE_NOTE_COPY.warning}
+        </p>
       </div>
 
       {didMaskAny && (
-        <div
-          role="status"
-          className="rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-[#0F1F2E] font-bold"
-        >
+        <div role="status" className="fs-warning-banner px-4 py-3 font-bold">
           {EVIDENCE_NOTE_COPY.maskedNotice}
         </div>
       )}
 
-      <div className="rounded-2xl border border-[#D8E1EA] bg-white p-5 sm:p-6 space-y-5">
+      <div className="fs-card space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label
               htmlFor="ev-datetime"
-              className="block font-bold text-[#0F1F2E]"
+              className="block font-bold"
+              style={{ color: "var(--ink)" }}
             >
               Date and time
             </label>
@@ -206,14 +223,20 @@ export function EvidenceNoteScreen() {
               value={note.dateTime}
               onChange={(e) => updateField("dateTime", e.target.value)}
               placeholder="Example: Today at 11:30 AM"
-              className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-[#F8FAFC] px-4 py-2.5 text-[#0F1F2E]"
+              className="w-full min-h-[52px] rounded-[14px] border-[1.5px] px-4 py-2.5"
+              style={{
+                backgroundColor: "var(--page)",
+                borderColor: "var(--line)",
+                color: "var(--ink)",
+              }}
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="ev-caller"
-              className="block font-bold text-[#0F1F2E]"
+              className="block font-bold"
+              style={{ color: "var(--ink)" }}
             >
               Caller number
             </label>
@@ -223,7 +246,12 @@ export function EvidenceNoteScreen() {
               value={note.callerNumber}
               onChange={(e) => updateField("callerNumber", e.target.value)}
               placeholder="Example: +91 98..."
-              className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-[#F8FAFC] px-4 py-2.5 text-[#0F1F2E]"
+              className="w-full min-h-[52px] rounded-[14px] border-[1.5px] px-4 py-2.5"
+              style={{
+                backgroundColor: "var(--page)",
+                borderColor: "var(--line)",
+                color: "var(--ink)",
+              }}
             />
           </div>
         </div>
@@ -231,7 +259,8 @@ export function EvidenceNoteScreen() {
         <div className="space-y-1.5">
           <label
             htmlFor="ev-message"
-            className="block font-bold text-[#0F1F2E]"
+            className="block font-bold"
+            style={{ color: "var(--ink)" }}
           >
             Message text or link
           </label>
@@ -241,7 +270,12 @@ export function EvidenceNoteScreen() {
             value={note.messageOrLink}
             onChange={(e) => updateField("messageOrLink", e.target.value)}
             placeholder="Paste the SMS, WhatsApp message, or link text here"
-            className="w-full rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-[#F8FAFC] p-4 text-[#0F1F2E] leading-relaxed"
+            className="w-full rounded-[14px] border-[1.5px] p-4 leading-relaxed"
+            style={{
+              backgroundColor: "var(--page)",
+              borderColor: "var(--line)",
+              color: "var(--ink)",
+            }}
           />
         </div>
 
@@ -249,7 +283,8 @@ export function EvidenceNoteScreen() {
           <div className="space-y-1.5">
             <label
               htmlFor="ev-claimed"
-              className="block font-bold text-[#0F1F2E]"
+              className="block font-bold"
+              style={{ color: "var(--ink)" }}
             >
               What they claimed
             </label>
@@ -259,14 +294,20 @@ export function EvidenceNoteScreen() {
               value={note.whatClaimed}
               onChange={(e) => updateField("whatClaimed", e.target.value)}
               placeholder="Example: Fake CBI officer / KYC blocked"
-              className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-[#F8FAFC] px-4 py-2.5 text-[#0F1F2E]"
+              className="w-full min-h-[52px] rounded-[14px] border-[1.5px] px-4 py-2.5"
+              style={{
+                backgroundColor: "var(--page)",
+                borderColor: "var(--line)",
+                color: "var(--ink)",
+              }}
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="ev-amount"
-              className="block font-bold text-[#0F1F2E]"
+              className="block font-bold"
+              style={{ color: "var(--ink)" }}
             >
               Amount
             </label>
@@ -276,12 +317,21 @@ export function EvidenceNoteScreen() {
               value={note.amount}
               onChange={(e) => updateField("amount", e.target.value)}
               placeholder="Example: Rs 15,000 (or Rs 0)"
-              className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-[#F8FAFC] px-4 py-2.5 text-[#0F1F2E]"
+              className="w-full min-h-[52px] rounded-[14px] border-[1.5px] px-4 py-2.5"
+              style={{
+                backgroundColor: "var(--page)",
+                borderColor: "var(--line)",
+                color: "var(--ink)",
+              }}
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="ev-txid" className="block font-bold text-[#0F1F2E]">
+            <label
+              htmlFor="ev-txid"
+              className="block font-bold"
+              style={{ color: "var(--ink)" }}
+            >
               Transaction ID
             </label>
             <input
@@ -290,12 +340,21 @@ export function EvidenceNoteScreen() {
               value={note.transactionId}
               onChange={(e) => updateField("transactionId", e.target.value)}
               placeholder="Example: UPI Ref 4321... (if any)"
-              className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-[#F8FAFC] px-4 py-2.5 text-[#0F1F2E]"
+              className="w-full min-h-[52px] rounded-[14px] border-[1.5px] px-4 py-2.5"
+              style={{
+                backgroundColor: "var(--page)",
+                borderColor: "var(--line)",
+                color: "var(--ink)",
+              }}
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="ev-bank" className="block font-bold text-[#0F1F2E]">
+            <label
+              htmlFor="ev-bank"
+              className="block font-bold"
+              style={{ color: "var(--ink)" }}
+            >
               Bank or UPI app
             </label>
             <input
@@ -304,7 +363,12 @@ export function EvidenceNoteScreen() {
               value={note.bankOrUpiApp}
               onChange={(e) => updateField("bankOrUpiApp", e.target.value)}
               placeholder="Example: SBI / PhonePe / GPay"
-              className="w-full min-h-[52px] rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-[#F8FAFC] px-4 py-2.5 text-[#0F1F2E]"
+              className="w-full min-h-[52px] rounded-[14px] border-[1.5px] px-4 py-2.5"
+              style={{
+                backgroundColor: "var(--page)",
+                borderColor: "var(--line)",
+                color: "var(--ink)",
+              }}
             />
           </div>
         </div>
@@ -312,7 +376,8 @@ export function EvidenceNoteScreen() {
         <div className="space-y-1.5">
           <label
             htmlFor="ev-whatidid"
-            className="block font-bold text-[#0F1F2E]"
+            className="block font-bold"
+            style={{ color: "var(--ink)" }}
           >
             What I did
           </label>
@@ -322,12 +387,20 @@ export function EvidenceNoteScreen() {
             value={note.whatIDid}
             onChange={(e) => updateField("whatIDid", e.target.value)}
             placeholder="Example: Hung up, called 1930, asked bank to block card"
-            className="w-full rounded-xl border border-[#D8E1EA] focus:border-[#0B4F9E] bg-[#F8FAFC] p-4 text-[#0F1F2E] leading-relaxed"
+            className="w-full rounded-[14px] border-[1.5px] p-4 leading-relaxed"
+            style={{
+              backgroundColor: "var(--page)",
+              borderColor: "var(--line)",
+              color: "var(--ink)",
+            }}
           />
         </div>
 
-        <div className="flex items-center gap-2 text-[0.9rem] text-[#334155]">
-          <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <div
+          className="flex items-center gap-2 text-[0.9rem]"
+          style={{ color: "var(--ink-2)" }}
+        >
+          <LockIcon className="w-4 h-4 shrink-0" />
           <span>{EVIDENCE_NOTE_COPY.localNotice}</span>
         </div>
 
@@ -336,7 +409,7 @@ export function EvidenceNoteScreen() {
           <button
             type="button"
             onClick={handleCopySummary}
-            className="min-h-[56px] px-4 py-3 rounded-xl bg-[#0B4F9E] hover:bg-[#093C7A] text-white font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+            className="fs-btn-primary px-4 py-3 flex items-center justify-center gap-2 cursor-pointer"
           >
             {copiedNotice ? (
               <CheckIcon className="w-5 h-5 shrink-0" />
@@ -350,7 +423,7 @@ export function EvidenceNoteScreen() {
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[56px] px-4 py-3 rounded-xl bg-[#0B6E4F] hover:bg-[#08533B] text-white font-bold flex items-center justify-center gap-2 transition-colors"
+            className="fs-btn-call px-4 py-3 flex items-center justify-center gap-2"
           >
             <ShareIcon className="w-5 h-5 shrink-0" />
             <span>Share on WhatsApp</span>
@@ -359,9 +432,9 @@ export function EvidenceNoteScreen() {
           <button
             type="button"
             onClick={handleDownloadTxt}
-            className="min-h-[56px] px-4 py-3 rounded-xl bg-white hover:bg-[#F4F7F9] text-[#0F1F2E] border-2 border-[#0F1F2E] font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+            className="fs-btn-secondary px-4 py-3 min-h-[56px] flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Download className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <DownloadIcon className="w-5 h-5 shrink-0" />
             <span>
               {downloadedNotice ? "Downloaded" : "Download as a text file"}
             </span>
@@ -369,13 +442,17 @@ export function EvidenceNoteScreen() {
         </div>
 
         {hasAnyContent && !confirmClear && (
-          <div className="pt-2 border-t border-[#E2E8F0]">
+          <div className="pt-3 border-t" style={{ borderTopColor: "var(--line)" }}>
             <button
               type="button"
               onClick={() => setConfirmClear(true)}
-              className="min-h-[52px] px-4 py-2 rounded-xl bg-white hover:bg-[#FEF2F2] text-[#C0261C] border border-[#FCA5A5] font-bold flex items-center gap-2 cursor-pointer transition-colors"
+              className="min-h-[52px] px-4 py-2 rounded-[14px] bg-white border-[1.5px] font-bold flex items-center gap-2 cursor-pointer transition-colors"
+              style={{
+                color: "var(--red)",
+                borderColor: "var(--red-line)",
+              }}
             >
-              <Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <TrashIcon className="w-4 h-4 shrink-0" />
               <span>Clear saved details</span>
             </button>
           </div>
@@ -385,23 +462,31 @@ export function EvidenceNoteScreen() {
           <div
             role="alertdialog"
             aria-labelledby="clear-evidence-title"
-            className="rounded-xl border-2 border-[#C0261C] bg-[#FEF2F2] p-4 space-y-3"
+            className="rounded-[16px] border-2 p-4 space-y-3"
+            style={{
+              borderColor: "var(--red-line)",
+              backgroundColor: "var(--red-tint)",
+            }}
           >
-            <p id="clear-evidence-title" className="font-bold text-[#0F1F2E]">
+            <p
+              id="clear-evidence-title"
+              className="font-bold"
+              style={{ color: "var(--ink)" }}
+            >
               Delete these saved scam details from this phone?
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="min-h-[52px] px-4 py-2.5 rounded-xl bg-[#C0261C] text-white font-bold cursor-pointer"
+                className="fs-btn-danger px-4 py-2.5 cursor-pointer"
               >
                 Yes, clear details
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
-                className="min-h-[52px] px-4 py-2.5 rounded-xl bg-white text-[#0F1F2E] border border-[#0F1F2E] font-bold cursor-pointer"
+                className="fs-btn-secondary px-4 py-2.5 cursor-pointer"
               >
                 Keep details
               </button>

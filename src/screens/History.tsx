@@ -29,21 +29,61 @@ function formatDateTime(iso: string): string {
 
 function HistoryVerdictIcon({ verdict }: { verdict: Verdict }) {
   if (verdict === "SCAM") {
-    return <ShieldXIcon className="w-6 h-6 text-[#C0261C] shrink-0" />;
+    return (
+      <ShieldXIcon
+        className="w-6 h-6 shrink-0"
+        style={{ color: "var(--red)" }}
+      />
+    );
   }
   if (verdict === "SUSPICIOUS") {
-    return <WarningTriangleIcon className="w-6 h-6 text-[#A65A00] shrink-0" />;
+    return (
+      <WarningTriangleIcon
+        className="w-6 h-6 shrink-0"
+        style={{ color: "var(--amber)" }}
+      />
+    );
   }
-  return <ShieldCheckIcon className="w-6 h-6 text-[#1B6E3C] shrink-0" />;
+  return (
+    <ShieldCheckIcon
+      className="w-6 h-6 shrink-0"
+      style={{ color: "var(--green)" }}
+    />
+  );
+}
+
+function getBadgeInlineStyle(verdict: Verdict) {
+  if (verdict === "SCAM") {
+    return {
+      backgroundColor: "var(--red-tint)",
+      borderColor: "var(--red-line)",
+      color: "var(--red)",
+    };
+  }
+  if (verdict === "SUSPICIOUS") {
+    return {
+      backgroundColor: "var(--amber-tint)",
+      borderColor: "var(--amber-line)",
+      color: "var(--amber)",
+    };
+  }
+  return {
+    backgroundColor: "var(--green-tint)",
+    borderColor: "var(--green)",
+    color: "var(--green)",
+  };
 }
 
 export function History({ items, onClearHistory }: HistoryProps) {
   const [confirmingClear, setConfirmingClear] = useState(false);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sm:space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-[#0F1F2E]">
+        <h1
+          className="text-[34px] sm:text-[42px] font-extrabold tracking-tight leading-tight"
+          style={{ color: "var(--ink)" }}
+        >
           My past checks
         </h1>
 
@@ -51,7 +91,11 @@ export function History({ items, onClearHistory }: HistoryProps) {
           <button
             type="button"
             onClick={() => setConfirmingClear(true)}
-            className="min-h-[52px] px-4 py-2.5 rounded-[14px] bg-white hover:bg-[#FEF2F2] text-[#C0261C] border-2 border-[#C0261C] font-bold cursor-pointer transition-colors"
+            className="min-h-[52px] px-4 py-2.5 rounded-[14px] bg-white border-[1.5px] font-bold cursor-pointer transition-colors"
+            style={{
+              color: "var(--red)",
+              borderColor: "var(--red-line)",
+            }}
           >
             Clear history
           </button>
@@ -62,9 +106,17 @@ export function History({ items, onClearHistory }: HistoryProps) {
         <div
           role="alertdialog"
           aria-labelledby="clear-history-title"
-          className="rounded-[16px] border-2 border-[#C0261C] bg-[#FEF2F2] p-5 space-y-4"
+          className="rounded-[20px] border-2 p-5 space-y-4"
+          style={{
+            borderColor: "var(--red-line)",
+            backgroundColor: "var(--red-tint)",
+          }}
         >
-          <p id="clear-history-title" className="font-bold text-[#0F1F2E]">
+          <p
+            id="clear-history-title"
+            className="font-bold"
+            style={{ color: "var(--ink)" }}
+          >
             Delete all past checks from this phone?
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -74,14 +126,14 @@ export function History({ items, onClearHistory }: HistoryProps) {
                 onClearHistory();
                 setConfirmingClear(false);
               }}
-              className="min-h-[54px] px-5 py-3 rounded-[14px] bg-[#C0261C] hover:bg-[#991B1B] text-white font-bold cursor-pointer"
+              className="fs-btn-danger px-5 py-3 cursor-pointer"
             >
               Yes, delete all
             </button>
             <button
               type="button"
               onClick={() => setConfirmingClear(false)}
-              className="min-h-[54px] px-5 py-3 rounded-[14px] bg-white hover:bg-[#F4F7F9] text-[#0F1F2E] border-2 border-[#0F1F2E] font-bold cursor-pointer"
+              className="fs-btn-secondary px-5 py-3 cursor-pointer"
             >
               Keep checks
             </button>
@@ -90,9 +142,11 @@ export function History({ items, onClearHistory }: HistoryProps) {
       )}
 
       {items.length === 0 ? (
-        <div className="rounded-[16px] border-2 border-[#C5D0D8] bg-white p-8 text-center space-y-2">
-          <p className="font-bold text-[#0F1F2E]">No past checks yet.</p>
-          <p className="text-[#0F1F2E]">
+        <div className="fs-card p-8 text-center space-y-2">
+          <p className="font-bold" style={{ color: "var(--ink)" }}>
+            No past checks yet.
+          </p>
+          <p style={{ color: "var(--ink-2)" }}>
             When you check a message, it will be saved here on your phone.
           </p>
         </div>
@@ -101,29 +155,39 @@ export function History({ items, onClearHistory }: HistoryProps) {
           {items.map((item) => {
             const meta = VERDICT_META[item.verdict];
             return (
-              <li
-                key={item.id}
-                className="rounded-[16px] border-2 border-[#C5D0D8] bg-white p-5 space-y-2.5"
-              >
+              <li key={item.id} className="fs-card space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
-                    className={`inline-flex items-center gap-2 rounded-[10px] px-3 py-1 border-2 font-bold ${meta.tintBg} ${meta.borderColor} ${meta.accentText}`}
+                    className={`inline-flex items-center gap-2 rounded-[12px] px-3.5 py-1.5 border font-bold ${meta.tintBg} ${meta.borderColor} ${meta.accentText}`}
+                    style={getBadgeInlineStyle(item.verdict)}
                   >
                     <HistoryVerdictIcon verdict={item.verdict} />
                     <span>{meta.label}</span>
                   </span>
-                  <span className="font-bold tabular-nums text-[#0F1F2E]">
-                    {item.risk_score}/100
+                  <span
+                    className="font-mono font-bold tabular-nums"
+                    style={{ color: "var(--ink)" }}
+                  >
+                    {item.risk_score} / 100
                   </span>
                 </div>
 
-                <p className="font-bold text-[#0F1F2E]">{item.scam_type}</p>
+                <p className="font-bold" style={{ color: "var(--ink)" }}>
+                  {item.scam_type}
+                </p>
 
-                <p className="text-[0.9rem] text-[#0F1F2E]">
+                <p className="text-[0.9rem]" style={{ color: "var(--ink-2)" }}>
                   {formatDateTime(item.date)}
                 </p>
 
-                <p className="rounded-[14px] bg-[#F4F7F9] border-2 border-[#C5D0D8] p-3.5 text-[#0F1F2E] leading-relaxed break-words">
+                <p
+                  className="rounded-[14px] border p-4 leading-relaxed break-words"
+                  style={{
+                    backgroundColor: "var(--page)",
+                    borderColor: "var(--line)",
+                    color: "var(--ink)",
+                  }}
+                >
                   {item.text}
                 </p>
               </li>

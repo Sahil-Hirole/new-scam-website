@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import { MessageCircle } from "lucide-react";
 import { CALL_COACH_COPY } from "../constants";
 import {
   isSpeechSynthesisSupported,
   speakIndianEnglish,
   stopSpeaking,
 } from "../lib/speech";
-import { SpeakerIcon, StopSquareIcon } from "./Icons";
+import { MessageSquareIcon, SpeakerIcon, StopSquareIcon } from "./Icons";
 
 interface CallCoachPanelProps {
   variant?: "default" | "on-red";
@@ -56,8 +55,8 @@ export function CallCoachPanel({
 
   const buttonClass =
     variant === "on-red"
-      ? "w-full min-h-[58px] px-5 py-3.5 rounded-xl bg-white hover:bg-[#F4F7F9] text-[#0F1F2E] border-2 border-white font-bold flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
-      : "w-full min-h-[58px] px-5 py-3.5 rounded-xl bg-[#0B2545] hover:bg-[#133866] text-white font-bold flex items-center justify-center gap-2.5 cursor-pointer transition-colors";
+      ? "w-full min-h-[56px] px-5 py-3 rounded-[14px] bg-white border-[1.5px] border-white font-bold flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
+      : "fs-btn-primary w-full px-5 py-3 flex items-center justify-center gap-2.5 cursor-pointer";
 
   return (
     <div className="space-y-3">
@@ -66,24 +65,34 @@ export function CallCoachPanel({
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
         className={buttonClass}
+        style={variant === "on-red" ? { color: "var(--ink)" } : undefined}
       >
-        <MessageCircle className="w-6 h-6 shrink-0" aria-hidden="true" />
+        <MessageSquareIcon className="w-5 h-5 shrink-0" />
         <span>{CALL_COACH_COPY.buttonLabel}</span>
       </button>
 
       {isOpen && (
         <div
           aria-live="polite"
-          className="rounded-2xl border-2 border-[#0F1F2E] bg-white text-[#0F1F2E] p-5 space-y-4"
+          className="fs-card space-y-4"
+          style={{ color: "var(--ink)" }}
         >
-          <h3 className="text-[22px] font-bold tracking-tight text-[#0F1F2E]">
+          <h3
+            className="text-[22px] font-extrabold tracking-tight"
+            style={{ color: "var(--ink)" }}
+          >
             {CALL_COACH_COPY.title}
           </h3>
 
           {speechNotice && (
             <p
               role="status"
-              className="rounded-xl border border-[#D8E1EA] bg-[#F8FAFC] px-4 py-3 text-[#0F1F2E]"
+              className="rounded-[14px] border px-4 py-3"
+              style={{
+                borderColor: "var(--line)",
+                backgroundColor: "var(--page)",
+                color: "var(--ink)",
+              }}
             >
               {speechNotice}
             </p>
@@ -95,10 +104,20 @@ export function CallCoachPanel({
               return (
                 <li
                   key={index}
-                  className="rounded-xl border border-[#D8E1EA] bg-[#F8FAFC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="rounded-[14px] border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  style={{
+                    borderColor: "var(--line)",
+                    backgroundColor: "var(--page)",
+                  }}
                 >
-                  <span className="font-bold text-[#0F1F2E] leading-snug">
-                    <span className="tabular-nums mr-2 text-[#0B4F9E]">
+                  <span
+                    className="font-bold leading-snug"
+                    style={{ color: "var(--ink)" }}
+                  >
+                    <span
+                      className="tabular-nums mr-2"
+                      style={{ color: "var(--navy)" }}
+                    >
                       {index + 1}.
                     </span>
                     “{line}”
@@ -111,7 +130,7 @@ export function CallCoachPanel({
                         stopSpeaking();
                         setSpeakingIndex(null);
                       }}
-                      className="min-h-[52px] px-4 py-2 rounded-xl bg-[#0B2545] text-white font-bold flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+                      className="fs-btn-primary px-4 py-2 min-h-[52px] flex items-center justify-center gap-2 shrink-0 cursor-pointer"
                     >
                       <StopSquareIcon className="w-4 h-4 shrink-0" />
                       <span>Stop</span>
@@ -120,7 +139,7 @@ export function CallCoachPanel({
                     <button
                       type="button"
                       onClick={() => handleSpeakLine(index, line)}
-                      className="min-h-[52px] px-4 py-2 rounded-xl bg-white hover:bg-[#EFF6FF] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-colors"
+                      className="fs-btn-secondary px-4 py-2 flex items-center justify-center gap-2 shrink-0 cursor-pointer"
                     >
                       <SpeakerIcon className="w-5 h-5 shrink-0" />
                       <span>Read aloud</span>
@@ -131,7 +150,14 @@ export function CallCoachPanel({
             })}
           </ol>
 
-          <p className="rounded-xl bg-[#FEF2F2] border border-[#FCA5A5] p-4 font-bold text-[#C0261C] text-center">
+          <p
+            className="rounded-[14px] border p-4 font-bold text-center"
+            style={{
+              backgroundColor: "var(--red-tint)",
+              borderColor: "var(--red-line)",
+              color: "var(--red)",
+            }}
+          >
             {CALL_COACH_COPY.closingLine}
           </p>
         </div>

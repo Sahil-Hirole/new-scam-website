@@ -53,7 +53,10 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F7F9] text-[#0F1F2E]">
+    <div
+      className="min-h-screen flex flex-col"
+      style={{ backgroundColor: "var(--page)", color: "var(--ink)" }}
+    >
       <Header
         currentScreen={screen}
         textSize={textSize}
@@ -62,7 +65,7 @@ export default function App() {
         onChangeTextSize={setTextSize}
       />
 
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-8">
+      <main className="flex-1 w-full max-w-[1120px] mx-auto px-4 py-6 sm:py-8">
         {screen === "home" && (
           <Home
             onNavigate={navigateTo}

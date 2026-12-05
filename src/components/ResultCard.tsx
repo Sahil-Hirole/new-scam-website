@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ClipboardList, ExternalLink, MessageSquare } from "lucide-react";
 import {
   CHECK_SCREEN_COPY,
   FAMILY_ALERT_COPY,
@@ -16,15 +15,18 @@ import {
 } from "../lib/speech";
 import type { CheckResult, Tactic, TacticMatch, Verdict } from "../types";
 import {
+  ArrowLeftIcon,
   CheckIcon,
+  ClipboardListIcon,
   CopyIcon,
+  ExternalLinkIcon,
+  MessageSquareIcon,
   PhoneIcon,
   ShareIcon,
   ShieldCheckIcon,
-  ShieldXIcon,
+  ShieldExclamationIcon,
   SpeakerIcon,
   StopSquareIcon,
-  WarningTriangleIcon,
 } from "./Icons";
 import { RiskMeter } from "./RiskMeter";
 import { TrustedPeopleCard } from "./TrustedPeopleCard";
@@ -118,39 +120,48 @@ const BANNER_STYLE: Record<
     cardBorder: string;
     badgeBg: string;
     titleColor: string;
+    bgHex: string;
+    borderHex: string;
+    accentHex: string;
   }
 > = {
   SCAM: {
     title: "SCAM",
-    cardBg: "bg-[#FEF2F2]",
-    cardBorder: "border-[#FCA5A5]",
-    badgeBg: "bg-[#DC2626]",
-    titleColor: "text-[#C0261C]",
+    cardBg: "bg-[#FDECEC]",
+    cardBorder: "border-[#F5A3A0]",
+    badgeBg: "bg-[#E20009]",
+    titleColor: "text-[#E20009]",
+    bgHex: "var(--red-tint)",
+    borderHex: "var(--red-line)",
+    accentHex: "var(--red)",
   },
   SUSPICIOUS: {
     title: "SUSPICIOUS",
-    cardBg: "bg-[#FFFBEB]",
-    cardBorder: "border-[#FCD34D]",
-    badgeBg: "bg-[#D97706]",
-    titleColor: "text-[#A65A00]",
+    cardBg: "bg-[#FFF4D6]",
+    cardBorder: "border-[#F59E0B]",
+    badgeBg: "bg-[#B45309]",
+    titleColor: "text-[#B45309]",
+    bgHex: "var(--amber-tint)",
+    borderHex: "var(--amber-line)",
+    accentHex: "var(--amber)",
   },
   LOOKS_SAFE: {
     title: "NO SCAM SIGNS",
-    cardBg: "bg-[#F0FDF4]",
-    cardBorder: "border-[#86EFAC]",
-    badgeBg: "bg-[#16A34A]",
-    titleColor: "text-[#1B6E3C]",
+    cardBg: "bg-[#E3F5EC]",
+    cardBorder: "border-[#006D4A]",
+    badgeBg: "bg-[#006D4A]",
+    titleColor: "text-[#006D4A]",
+    bgHex: "var(--green-tint)",
+    borderHex: "var(--green)",
+    accentHex: "var(--green)",
   },
 };
 
 function VerdictSquareIcon({ verdict }: { verdict: Verdict }) {
-  if (verdict === "SCAM") {
-    return <ShieldXIcon className="w-8 h-8 text-white" />;
+  if (verdict === "LOOKS_SAFE") {
+    return <ShieldCheckIcon className="w-9 h-9 text-white" />;
   }
-  if (verdict === "SUSPICIOUS") {
-    return <WarningTriangleIcon className="w-8 h-8 text-white" />;
-  }
-  return <ShieldCheckIcon className="w-8 h-8 text-white" />;
+  return <ShieldExclamationIcon className="w-9 h-9 text-white" />;
 }
 
 export function ResultCard({
@@ -259,15 +270,15 @@ export function ResultCard({
   const smsHref = `sms:?body=${encodeURIComponent(urgentFamilyMessage)}`;
 
   return (
-    <section aria-live="polite" className="space-y-5 animate-result-fade">
-      {/* Top action bar: Check another + Read result aloud */}
+    <section aria-live="polite" className="space-y-6 sm:space-y-8 animate-result-fade">
+      {/* Top row: outlined Check another (left) + outlined Read result aloud (right) */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onCheckAnother}
-          className="min-h-[52px] px-4 py-2.5 rounded-xl bg-white hover:bg-[#F4F7F9] text-[#0F1F2E] border border-[#D8E1EA] font-bold flex items-center gap-2 cursor-pointer transition-colors"
+          className="fs-btn-secondary px-4 py-2.5 flex items-center gap-2 cursor-pointer"
         >
-          <ArrowLeft className="w-5 h-5 shrink-0" aria-hidden="true" />
+          <ArrowLeftIcon className="w-5 h-5 shrink-0" />
           <span>Check another</span>
         </button>
 
@@ -275,7 +286,7 @@ export function ResultCard({
           <button
             type="button"
             onClick={handleReadAloud}
-            className="min-h-[52px] px-4 py-2.5 rounded-xl bg-white hover:bg-[#F4F7F9] text-[#0F1F2E] border border-[#D8E1EA] font-bold flex items-center gap-2 cursor-pointer transition-colors"
+            className="fs-btn-secondary px-4 py-2.5 flex items-center gap-2 cursor-pointer"
           >
             <SpeakerIcon className="w-5 h-5 shrink-0" />
             <span>Read result aloud</span>
@@ -285,7 +296,7 @@ export function ResultCard({
             <button
               type="button"
               onClick={handleStopReading}
-              className="min-h-[52px] px-4 py-2.5 rounded-xl bg-[#0B2545] text-white font-bold flex items-center gap-2 cursor-pointer"
+              className="fs-btn-primary px-4 py-2.5 min-h-[52px] flex items-center gap-2 cursor-pointer"
             >
               <StopSquareIcon className="w-4 h-4 shrink-0" />
               <span>{RESULT_COPY.stopReading}</span>
@@ -295,93 +306,127 @@ export function ResultCard({
       </div>
 
       {speechNotice && (
-        <p className="rounded-xl border border-[#D8E1EA] bg-white px-4 py-3 text-[#0F1F2E]">
-          {speechNotice}
-        </p>
+        <p className="fs-card py-4 text-[#0B1220]">{speechNotice}</p>
       )}
 
       {result.source === "rules" && (
-        <div className="rounded-xl border border-[#D8E1EA] bg-white px-4 py-3 text-[#0F1F2E] font-bold">
+        <div className="fs-card py-4 font-bold text-[#0B1220]">
           {CHECK_SCREEN_COPY.offlineFallbackNote}
         </div>
       )}
 
       {didMaskSensitive && (
-        <div className="rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-[#0F1F2E] font-bold">
+        <div className="fs-warning-banner px-5 py-4 font-bold">
           {CHECK_SCREEN_COPY.sensitiveMaskedNotice}
         </div>
       )}
 
-      {/* Verdict Banner */}
+      {/* Verdict Card: 72px solid shield tile + tinted background + 2px colored border */}
       <div
-        className={`rounded-2xl border-2 ${style.cardBorder} ${style.cardBg} p-5 sm:p-6 flex items-start gap-4`}
+        className={`rounded-[20px] border-2 ${style.cardBorder} ${style.cardBg} p-6 flex items-start gap-4 sm:gap-5`}
+        style={{
+          backgroundColor: style.bgHex,
+          borderColor: style.borderHex,
+          boxShadow: "0 6px 24px rgba(27, 47, 138, 0.06)",
+        }}
       >
         <span
-          className={`w-14 h-14 rounded-2xl ${style.badgeBg} flex items-center justify-center shrink-0`}
+          className={`w-[72px] h-[72px] rounded-[16px] ${style.badgeBg} flex items-center justify-center shrink-0`}
+          style={{ backgroundColor: style.accentHex }}
         >
           <VerdictSquareIcon verdict={result.verdict} />
         </span>
         <div className="space-y-1 min-w-0">
           <h2
-            className={`text-[30px] sm:text-[36px] font-bold leading-tight tracking-tight ${style.titleColor}`}
+            className={`text-[30px] sm:text-[36px] font-extrabold leading-tight tracking-tight ${style.titleColor}`}
+            style={{ color: style.accentHex }}
           >
             {style.title}
           </h2>
-          <p className="font-bold text-[#0F1F2E]">{result.scam_type}</p>
-          <p className="text-[#0F1F2E] leading-relaxed">{result.headline}</p>
+          <p className="font-bold" style={{ color: "var(--ink)" }}>
+            {result.scam_type}
+          </p>
+          <p className="leading-relaxed" style={{ color: "var(--ink)" }}>
+            {result.headline}
+          </p>
         </div>
       </div>
 
-      {/* Direct Fraud Recovery Tracker launch on SCAM results (or if money/OTP shared) */}
+      {/* Direct Fraud Recovery Tracker launch on SCAM results */}
       {(result.verdict === "SCAM" || result.already_paid_or_shared) &&
         onOpenRecovery && (
-          <div className="rounded-2xl border-2 border-[#C0261C] bg-[#FEF2F2] p-5 space-y-3">
-            <p className="font-bold text-[#0F1F2E]">
+          <div
+            className="rounded-[20px] border-2 p-6 space-y-3"
+            style={{
+              backgroundColor: "var(--red-tint)",
+              borderColor: "var(--red-line)",
+            }}
+          >
+            <p className="font-bold" style={{ color: "var(--ink)" }}>
               Already shared an OTP, clicked a link, or sent money?
             </p>
             <button
               type="button"
               onClick={onOpenRecovery}
-              className="w-full min-h-[56px] px-5 py-3 rounded-xl bg-[#C0261C] hover:bg-[#991B1B] text-white font-bold flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
+              className="fs-btn-danger w-full min-h-[56px] px-5 py-3 flex items-center justify-center gap-2.5 cursor-pointer"
             >
-              <ClipboardList className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <ClipboardListIcon className="w-5 h-5 shrink-0" />
               <span>Open Fraud Recovery Tracker</span>
             </button>
           </div>
         )}
 
       {/* Risk Level Card */}
-      <RiskMeter score={result.risk_score} />
+      <RiskMeter score={result.risk_score} verdict={result.verdict} />
 
       {/* 2-Column Breakdown: Why we think so | What to do right now */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="rounded-2xl border border-[#D8E1EA] bg-white p-6 space-y-4">
-          <h3 className="text-[22px] font-bold tracking-tight text-[#0F1F2E]">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="fs-card space-y-4">
+          <h3
+            className="text-[22px] font-extrabold tracking-tight"
+            style={{ color: "var(--ink)" }}
+          >
             Why we think so
           </h3>
-          <ul className="space-y-3 list-disc pl-5 text-[#0F1F2E]">
+          <ul className="space-y-3">
             {(result.why.length > 0
               ? result.why.slice(0, 3)
               : ["Checked against known scam signs."]
             ).map((reason, idx) => (
-              <li key={idx} className="leading-relaxed">
-                {reason}
+              <li
+                key={idx}
+                className="flex items-start gap-3 leading-relaxed"
+                style={{ color: "var(--ink)" }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="shrink-0 w-2.5 h-2.5 rounded-full mt-2.5"
+                  style={{ backgroundColor: "var(--navy)" }}
+                />
+                <span>{reason}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="rounded-2xl border border-[#D8E1EA] bg-white p-6 space-y-4">
-          <h3 className="text-[22px] font-bold tracking-tight text-[#0F1F2E]">
+        <div className="fs-card space-y-4">
+          <h3
+            className="text-[22px] font-extrabold tracking-tight"
+            style={{ color: "var(--ink)" }}
+          >
             What to do right now
           </h3>
           <ol className="space-y-3">
             {result.do_now.slice(0, 4).map((step, index) => (
               <li
                 key={index}
-                className="flex items-start gap-3 text-[#0F1F2E] leading-relaxed"
+                className="flex items-start gap-3 leading-relaxed"
+                style={{ color: "var(--ink)" }}
               >
-                <span className="shrink-0 w-7 h-7 rounded-full bg-[#0B4F9E] text-white text-[0.85rem] font-bold flex items-center justify-center tabular-nums mt-0.5">
+                <span
+                  className="shrink-0 w-7 h-7 rounded-full text-white text-[0.82rem] font-bold flex items-center justify-center tabular-nums mt-0.5"
+                  style={{ backgroundColor: "var(--navy)" }}
+                >
                   {index + 1}
                 </span>
                 <span>{step}</span>
@@ -393,18 +438,33 @@ export function ResultCard({
 
       {/* Highlighted Original Text & Tactic Legend */}
       {(originalText.trim() || checkedLink || checkedImageName) && (
-        <div className="rounded-2xl border border-[#D8E1EA] bg-white p-6 space-y-4">
-          <h3 className="text-[22px] font-bold tracking-tight text-[#0F1F2E]">
+        <div className="fs-card space-y-4">
+          <h3
+            className="text-[22px] font-extrabold tracking-tight"
+            style={{ color: "var(--ink)" }}
+          >
             {RESULT_COPY.whatYouShared}
           </h3>
 
           {originalText.trim() && (
-            <div className="rounded-xl bg-[#F8FAFC] border border-[#D8E1EA] p-4 leading-relaxed text-[#0F1F2E] break-words">
+            <div
+              className="rounded-[14px] border p-4 leading-relaxed break-words"
+              style={{
+                backgroundColor: "var(--page)",
+                borderColor: "var(--line)",
+                color: "var(--ink)",
+              }}
+            >
               {segments.map((seg, i) =>
                 seg.tactic ? (
                   <mark
                     key={i}
-                    className="inline rounded px-1.5 py-0.5 bg-[#FEF08A] text-[#0F1F2E] border border-[#CA8A04] font-bold"
+                    className="inline rounded px-1.5 py-0.5 border font-bold"
+                    style={{
+                      backgroundColor: "var(--yellow-banner)",
+                      color: "var(--yellow-ink)",
+                      borderColor: "var(--yellow-line)",
+                    }}
                   >
                     {seg.text}{" "}
                     <span className="text-[0.75rem] font-bold underline decoration-1">
@@ -419,35 +479,49 @@ export function ResultCard({
           )}
 
           {checkedLink && (
-            <p className="text-[#0F1F2E] break-all">
+            <p className="break-all" style={{ color: "var(--ink)" }}>
               <span className="font-bold">Link checked as text:</span>{" "}
               {checkedLink}
             </p>
           )}
 
           {checkedImageName && (
-            <p className="text-[#0F1F2E]">
+            <p style={{ color: "var(--ink)" }}>
               <span className="font-bold">Screenshot checked:</span>{" "}
               {checkedImageName}
             </p>
           )}
 
-          <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">
-            <p className="font-bold text-[#0F1F2E] text-[0.95rem]">
+          <div
+            className="pt-3 border-t space-y-3"
+            style={{ borderTopColor: "var(--line)" }}
+          >
+            <p className="font-bold text-[0.95rem]" style={{ color: "var(--ink)" }}>
               Tricks scammers use:
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-[0.85rem]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-[0.85rem]">
               {TACTIC_ORDER.map((tactic) => (
                 <div
                   key={tactic}
-                  className="rounded-xl border border-[#D8E1EA] bg-[#F8FAFC] p-3"
+                  className="rounded-[14px] border p-3.5"
+                  style={{
+                    borderColor: "var(--line)",
+                    backgroundColor: "var(--page)",
+                  }}
                 >
-                  <p className="font-bold text-[#0F1F2E] mb-0.5">
-                    <span className="inline-block bg-[#FEF08A] px-1.5 rounded border border-[#CA8A04]">
+                  <p className="font-bold mb-0.5" style={{ color: "var(--ink)" }}>
+                    <span
+                      className="inline-block px-1.5 rounded border"
+                      style={{
+                        backgroundColor: "var(--yellow-banner)",
+                        color: "var(--yellow-ink)",
+                        borderColor: "var(--yellow-line)",
+                      }}
+                    >
                       {tactic}
                     </span>
                   </p>
-                  <p className="text-[#334155] leading-snug">
+                  <p className="leading-snug" style={{ color: "var(--ink-2)" }}>
                     {TACTIC_DEFINITIONS[tactic]}
                   </p>
                 </div>
@@ -457,16 +531,16 @@ export function ResultCard({
         </div>
       )}
 
-      {/* Call someone you trust (up to 2 saved contacts) */}
+      {/* Call someone you trust */}
       <TrustedPeopleCard onManageTrusted={onManageTrusted} />
 
-      {/* 1930 Action + Send Family Alert (on every result) */}
-      <div className="rounded-2xl border border-[#D8E1EA] bg-white p-5 sm:p-6 space-y-5">
+      {/* Action row + Send family alert */}
+      <div className="fs-card space-y-5">
         {showCall1930 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <a
               href={`tel:${HELPLINE_NUMBER}`}
-              className="min-h-[56px] px-5 py-3 rounded-xl bg-[#0B6E4F] hover:bg-[#08533B] text-white font-bold flex items-center justify-center gap-2.5 transition-colors"
+              className="fs-btn-call px-5 py-3 flex items-center justify-center gap-2.5"
             >
               <PhoneIcon className="w-5 h-5 shrink-0" />
               <span>Call 1930 now</span>
@@ -476,19 +550,29 @@ export function ResultCard({
               href="https://cybercrime.gov.in"
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[56px] px-5 py-3 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center justify-center gap-2 transition-colors"
+              className="fs-btn-secondary px-5 py-3 min-h-[56px] flex items-center justify-center gap-2"
             >
               <span>Report online at cybercrime.gov.in</span>
-              <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <ExternalLinkIcon className="w-4 h-4 shrink-0" />
             </a>
           </div>
         )}
 
         <div className="space-y-3">
-          <h3 className="text-[22px] font-bold tracking-tight text-[#0F1F2E]">
+          <h3
+            className="text-[22px] font-extrabold tracking-tight"
+            style={{ color: "var(--ink)" }}
+          >
             {FAMILY_ALERT_COPY.title}
           </h3>
-          <p className="rounded-xl bg-[#FEF2F2] border border-[#FCA5A5] p-4 text-[#0F1F2E] leading-relaxed">
+          <p
+            className="rounded-[14px] border p-4 leading-relaxed"
+            style={{
+              backgroundColor: "var(--red-tint)",
+              borderColor: "var(--red-line)",
+              color: "var(--ink)",
+            }}
+          >
             {urgentFamilyMessage}
           </p>
 
@@ -497,7 +581,7 @@ export function ResultCard({
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[54px] px-4 py-3 rounded-xl bg-[#0B6E4F] hover:bg-[#08533B] text-white font-bold flex items-center justify-center gap-2 transition-colors"
+              className="fs-btn-call min-h-[52px] px-4 py-3 flex items-center justify-center gap-2"
             >
               <ShareIcon className="w-5 h-5 shrink-0" />
               <span>{RESULT_COPY.sendWhatsApp}</span>
@@ -505,19 +589,22 @@ export function ResultCard({
 
             <a
               href={smsHref}
-              className="min-h-[54px] px-4 py-3 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center justify-center gap-2 transition-colors"
+              className="fs-btn-secondary px-4 py-3 flex items-center justify-center gap-2"
             >
-              <MessageSquare className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <MessageSquareIcon className="w-5 h-5 shrink-0" />
               <span>{RESULT_COPY.sendSms}</span>
             </a>
 
             <button
               type="button"
               onClick={copyFamilyMessage}
-              className="min-h-[54px] px-4 py-3 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="fs-btn-secondary px-4 py-3 flex items-center justify-center gap-2 cursor-pointer"
             >
               {copiedNotice ? (
-                <CheckIcon className="w-5 h-5 text-[#1B6E3C] shrink-0" />
+                <CheckIcon
+                  className="w-5 h-5 shrink-0"
+                  style={{ color: "var(--green)" }}
+                />
               ) : (
                 <CopyIcon className="w-5 h-5 shrink-0" />
               )}
@@ -527,7 +614,7 @@ export function ResultCard({
             <button
               type="button"
               onClick={handleShareFamilyMessage}
-              className="min-h-[54px] px-4 py-3 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F1F2E] border border-[#CBD5E1] font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="fs-btn-secondary px-4 py-3 flex items-center justify-center gap-2 cursor-pointer"
             >
               <ShareIcon className="w-5 h-5 shrink-0" />
               <span>{RESULT_COPY.share}</span>
@@ -535,37 +622,56 @@ export function ResultCard({
           </div>
 
           {copiedNotice && (
-            <p className="font-bold text-[#1B6E3C]" role="status">
+            <p
+              className="font-bold"
+              style={{ color: "var(--green)" }}
+              role="status"
+            >
               {RESULT_COPY.familyCopied}
             </p>
           )}
         </div>
 
         {/* Family safe word tip card */}
-        <div className="rounded-xl border border-[#D8E1EA] bg-[#F8FAFC] p-4 space-y-1">
-          <p className="font-bold text-[#0F1F2E]">
+        <div
+          className="rounded-[14px] border p-4 space-y-1"
+          style={{
+            borderColor: "var(--line)",
+            backgroundColor: "var(--page)",
+          }}
+        >
+          <p className="font-bold" style={{ color: "var(--ink)" }}>
             {FAMILY_ALERT_COPY.safeWordTitle}
           </p>
-          <p className="text-[#0F1F2E] leading-relaxed">
+          <p className="leading-relaxed" style={{ color: "var(--ink-2)" }}>
             {FAMILY_ALERT_COPY.safeWordTip}
           </p>
         </div>
 
-        <p className="text-[0.85rem] text-[#334155]">
-          If you already sent money, call 1930 immediately. Fast reporting can
-          help freeze the money.
-        </p>
+        <div className="space-y-1 pt-1 text-[0.85rem]" style={{ color: "var(--ink-2)" }}>
+          <p>
+            If you already sent money, call 1930 immediately. Fast reporting can
+            help freeze the money.
+          </p>
+          <p>Scam Check is a guide, not a legal or police service.</p>
+        </div>
       </div>
 
       {/* 5 rules card */}
-      <div className="rounded-2xl border border-[#D8E1EA] bg-white p-6 space-y-3">
+      <div className="fs-card space-y-3">
         <div className="flex items-center gap-2.5">
-          <ShieldCheckIcon className="w-6 h-6 text-[#0B6E4F] shrink-0" />
-          <h3 className="text-[22px] font-bold tracking-tight text-[#0F1F2E]">
+          <ShieldCheckIcon
+            className="w-6 h-6 shrink-0"
+            style={{ color: "var(--green)" }}
+          />
+          <h3
+            className="text-[22px] font-extrabold tracking-tight"
+            style={{ color: "var(--ink)" }}
+          >
             {RESULT_COPY.fiveRulesTitle}
           </h3>
         </div>
-        <ol className="space-y-2 list-decimal pl-6 text-[#0F1F2E]">
+        <ol className="space-y-2 list-decimal pl-6" style={{ color: "var(--ink)" }}>
           {FIVE_SAFETY_RULES.map((rule, index) => (
             <li key={index} className="leading-relaxed">
               {rule}

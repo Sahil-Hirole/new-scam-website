@@ -24,7 +24,7 @@ export const HELPLINE_NUMBER = "1930";
 export const CYBERCRIME_PORTAL = "cybercrime.gov.in";
 
 export const FOOTER_TEXT_PREFIX =
-  "Fraud Shield gives guidance, not a legal verdict. If you lost money, call ";
+  "Scam Check gives guidance, not a legal verdict. If you lost money, call ";
 export const FOOTER_TEXT_SUFFIX = " now.";
 
 export const HOME_COPY = {
@@ -410,24 +410,24 @@ export const VERDICT_META: Record<
 > = {
   SCAM: {
     label: "SCAM",
-    tintBg: "bg-[#FEF2F2]",
-    borderColor: "border-[#C0261C]",
-    accentText: "text-[#C0261C]",
-    solidBg: "bg-[#C0261C]",
+    tintBg: "bg-[#FDECEC]",
+    borderColor: "border-[#F5A3A0]",
+    accentText: "text-[#E20009]",
+    solidBg: "bg-[#E20009]",
   },
   SUSPICIOUS: {
     label: "SUSPICIOUS",
-    tintBg: "bg-[#FFFBEB]",
-    borderColor: "border-[#A65A00]",
-    accentText: "text-[#A65A00]",
-    solidBg: "bg-[#A65A00]",
+    tintBg: "bg-[#FFF4D6]",
+    borderColor: "border-[#F59E0B]",
+    accentText: "text-[#B45309]",
+    solidBg: "bg-[#B45309]",
   },
   LOOKS_SAFE: {
     label: "NO SCAM SIGNS",
-    tintBg: "bg-[#F0FDF4]",
-    borderColor: "border-[#1B6E3C]",
-    accentText: "text-[#1B6E3C]",
-    solidBg: "bg-[#1B6E3C]",
+    tintBg: "bg-[#E3F5EC]",
+    borderColor: "border-[#006D4A]",
+    accentText: "text-[#006D4A]",
+    solidBg: "bg-[#006D4A]",
   },
 };
 
