@@ -44,7 +44,20 @@ function rateLimitApi(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
-function securityHeaders(_req: Request, res: Response, next: NextFunction) {
+function securityHeaders(req: Request, res: Response, next: NextFunction) {
+  const isProd = process.env.NODE_ENV === "production";
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").toLowerCase();
+  const isLocalOrAiStudio =
+    !isProd ||
+    host.startsWith("localhost") ||
+    host.startsWith("127.0.0.1") ||
+    /^ais-(dev|pre)-/i.test(host);
+
+  const frameAncestors =
+    process.env.STRICT_FRAME_ANCESTORS === "true" || !isLocalOrAiStudio
+      ? "frame-ancestors 'none'"
+      : "frame-ancestors 'self' https://aistudio.google.com https://ai.studio https://*.googleusercontent.com https://*.usercontent.goog";
+
   res.setHeader(
     "Content-Security-Policy",
     [
@@ -56,7 +69,7 @@ function securityHeaders(_req: Request, res: Response, next: NextFunction) {
       "connect-src 'self'",
       "base-uri 'self'",
       "form-action 'self'",
-      "frame-ancestors 'none'",
+      frameAncestors,
     ].join("; ")
   );
   res.setHeader("X-Content-Type-Options", "nosniff");

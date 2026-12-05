@@ -28,7 +28,7 @@ export const VERDICT_META = {
   Medium: {
     label: "BE CAREFUL",
     badgeClass: "verdict-medium",
-    owl: "calm",
+    owl: "alert",
     barColor: "#E39A12",
   },
   Low: {
@@ -121,36 +121,64 @@ export const HOME_SCAMS = [
     id: "digital_arrest",
     title: "Digital arrest",
     desc: "Fake police or CBI video calls telling you to stay on camera and pay.",
+    starts: "An automated call or WhatsApp video call from someone in a police uniform.",
+    theySay: "Your Aadhaar parcel has illegal items. Stay on video and do not tell anyone.",
+    trick: "Fake authority and fear so you cannot stop to think.",
+    action: "Hang up right away. Real police never arrest on video call.",
   },
   {
     id: "kyc",
     title: "Bank KYC",
     desc: "Urgent SMS saying your bank or SIM stops today unless you click a link.",
+    starts: "An SMS with a short or strange link saying your account freezes tonight.",
+    theySay: "Dear customer, click this link now and enter OTP to save your bank account.",
+    trick: "A 2-hour deadline pushing you onto a fake bank website.",
+    action: "Delete the SMS and open your real bank app yourself.",
   },
   {
     id: "courier",
     title: "Courier & customs",
     desc: "Calls claiming a parcel with your Aadhaar has illegal items inside.",
+    starts: "A call claiming a FedEx or DHL package in your name was seized.",
+    theySay: "Your parcel has passports or drugs. Pay customs clearance or face police.",
+    trick: "Shocking blame so you pay fast to clear your name.",
+    action: "Hang up. If you did not send a parcel, ignore it.",
   },
   {
     id: "job",
     title: "Part-time job",
     desc: "Easy daily income for clicking links, then asking for deposits.",
+    starts: "A WhatsApp or Telegram message offering Rs 5,000 a day from home.",
+    theySay: "They pay Rs 150 first, then ask you to deposit Rs 2,000 for VIP tasks.",
+    trick: "Small early payouts to win trust before taking big deposits.",
+    action: "Never pay a deposit to earn a salary. Block the group.",
   },
   {
     id: "investment",
     title: "Investment groups",
     desc: "Fake stock apps showing fake profits until you try to withdraw.",
+    starts: "Being added to a VIP stock or crypto group showing huge daily profits.",
+    theySay: "Put Rs 20,000 today and withdraw double next week with zero risk.",
+    trick: "Fake app dashboards showing numbers that are not real money.",
+    action: "Check SEBI registration before investing anywhere.",
   },
   {
     id: "cloned_voice",
     title: "Cloned voice",
     desc: "A voice sounding like family asking for urgent hospital or police money.",
+    starts: "An unknown number plays a panicked voice sounding like your loved one.",
+    theySay: "I had an accident outside the hospital, send Rs 25,000 to my friend's UPI now!",
+    trick: "Short AI voice copies plus panic so you pay without checking.",
+    action: "Hang up and call your family member on their saved number.",
   },
   {
     id: "fake_qr",
     title: "Fake QR & UPI",
     desc: "Telling you to scan a QR or enter your UPI PIN to receive money.",
+    starts: "A buyer online says they are sending advance payment to your UPI.",
+    theySay: "Scan this QR code and enter your UPI PIN to receive Rs 8,000.",
+    trick: "Turning a payment-out screen into a fake 'receive money' step.",
+    action: "Cancel right away. You never enter a UPI PIN to receive money.",
   },
 ];
 
@@ -267,6 +295,8 @@ export const ACADEMY_CARDS = [
   {
     id: "digital_arrest",
     title: "1. Digital arrest scam",
+    starts: "A video call or recorded voice claims you are under police or CBI watch.",
+    theySay: "Stay on camera, do not tell anyone, and transfer money to an RBI safe account.",
     trick: "Fake police or CBI on video call say your Aadhaar is in a crime and tell you to stay on screen and pay.",
     rule: "Real police never arrest anyone on a video call or ask for money to clear a case.",
     action: "Hang up right away. Tell a family member. Call 1930 if worried.",
@@ -274,6 +304,8 @@ export const ACADEMY_CARDS = [
   {
     id: "kyc",
     title: "2. Bank KYC expiry scam",
+    starts: "An SMS or WhatsApp link warns your bank or SIM will shut off today.",
+    theySay: "Your bank KYC expired. Click this link and type your OTP and PIN in 2 hours.",
     trick: "An SMS warns your bank account stops in 2 hours unless you click a link.",
     rule: "Banks do not ask for OTP, PIN, or full card numbers through SMS links.",
     action: "Delete the message. Open your real bank app or visit the branch.",
@@ -281,6 +313,8 @@ export const ACADEMY_CARDS = [
   {
     id: "courier",
     title: "3. Courier & customs scam",
+    starts: "A caller says FedEx or customs stopped a parcel booked with your phone or Aadhaar.",
+    theySay: "Drugs or fake passports were found inside. Pay Rs 4,500 clearance fee right now.",
     trick: "A caller says your parcel has drugs or fake passports and asks for a fee.",
     rule: "Scammers invent scary parcels to rush you into paying before you think.",
     action: "Hang up. If you did not send a parcel, ignore it completely.",
@@ -288,6 +322,8 @@ export const ACADEMY_CARDS = [
   {
     id: "job",
     title: "4. Part-time task job scam",
+    starts: "A friendly message offers easy daily pay for liking videos or rating hotels.",
+    theySay: "Earn Rs 5,000 daily! Send Rs 2,000 deposit first to unlock higher paid VIP tasks.",
     trick: "They pay Rs 150 first for liking videos, then demand big 'prepaid task' deposits.",
     rule: "A real job pays you for your work. You never pay deposits to earn salary.",
     action: "Stop paying at once. Block the group and do not try to win back deposits.",
@@ -295,6 +331,8 @@ export const ACADEMY_CARDS = [
   {
     id: "investment",
     title: "5. WhatsApp stock & crypto scam",
+    starts: "Someone adds you to a VIP trading group sharing screenshots of huge daily wins.",
+    theySay: "Install our special trading app and pay a fee to withdraw your fake profits.",
     trick: "A VIP group shows fake huge profits on an app until you try to withdraw.",
     rule: "Nobody can promise guaranteed high returns every week.",
     action: "Check if an adviser is registered with SEBI before investing.",
@@ -302,6 +340,8 @@ export const ACADEMY_CARDS = [
   {
     id: "lottery",
     title: "6. Lottery & prize scam",
+    starts: "An SMS or call congratulates you for winning a car, phone, or cash lottery.",
+    theySay: "You won Rs 25 lakh! Pay Rs 3,500 GST or delivery charge to release it.",
     trick: "They say you won a car or cash prize and ask for tax or delivery fee first.",
     rule: "If you never bought a ticket, you did not win a prize.",
     action: "Never pay a fee to claim a reward.",
@@ -309,6 +349,8 @@ export const ACADEMY_CARDS = [
   {
     id: "fake_qr",
     title: "7. QR code & UPI collect scam",
+    starts: "Someone buying an item online says they are sending advance payment to you.",
+    theySay: "Scan this QR code or approve this UPI collect request with your PIN to get paid.",
     trick: "A buyer says scan this QR code or enter your UPI PIN to receive payment.",
     rule: "You never enter your UPI PIN or scan a QR code to RECEIVE money.",
     action: "Cancel the request right away.",
@@ -316,6 +358,8 @@ export const ACADEMY_CARDS = [
   {
     id: "otp",
     title: "8. Screen-share & OTP theft",
+    starts: "A caller pretends to help with a refund, electricity bill, or KYC problem.",
+    theySay: "Download AnyDesk or TeamViewer and read out the 6-digit code we sent.",
     trick: "They tell you to install AnyDesk or TeamViewer or read out an OTP.",
     rule: "Anyone who sees your screen or OTP controls your bank money.",
     action: "Never install remote-control apps for callers. Uninstall them immediately.",
@@ -323,6 +367,8 @@ export const ACADEMY_CARDS = [
   {
     id: "customer_care",
     title: "9. Fake customer care numbers",
+    starts: "You search online for a bank, gas, or airline helpline and call the top ad.",
+    theySay: "Send Rs 10 test payment or install this support app so we can fix your issue.",
     trick: "Scammers put fake helpline numbers at the top of online search results.",
     rule: "Fake helplines ask you to download apps or send test money.",
     action: "Only use numbers printed on your card, bill, or official app.",
@@ -330,6 +376,8 @@ export const ACADEMY_CARDS = [
   {
     id: "cloned_voice",
     title: "10. AI cloned-voice family scam",
+    starts: "An unknown number calls playing a distressed voice that sounds like family.",
+    theySay: "I am in trouble at the hospital or police station — UPI money to this friend now!",
     trick: "A short voice clip sounds like your child or parent in an accident needing quick UPI money.",
     rule: "AI can copy a voice from a 5-second video. Panic makes you forget to check.",
     action: "Hang up and call your family member on their saved number or use your family safe word.",

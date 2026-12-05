@@ -1,5 +1,5 @@
 import { RESCUE_STEPS, OFFICIAL_COMPANIES } from "./config.js";
-import { getOwlSvg } from "./mascot.js";
+import { getSaathiSvg, getTrackerStepSvg } from "./mascot.js";
 import { initSharedChrome, copyToClipboard, showToast } from "./ui.js";
 import { speakText } from "./speech.js";
 import { maskSensitiveData } from "./rules.js";
@@ -20,7 +20,7 @@ const completeCard = document.getElementById("rescue-complete-card");
 const happyOwlSlot = document.getElementById("rescue-happy-owl");
 
 if (happyOwlSlot) {
-  happyOwlSlot.innerHTML = getOwlSvg("happy", 64, "Happy Ruko owl");
+  happyOwlSlot.innerHTML = getSaathiSvg("happy", 68, "Happy Saathi shield giving thumbs up");
 }
 
 function updateTrackerHeader(progress) {
@@ -32,12 +32,13 @@ function updateTrackerHeader(progress) {
   completeCard.hidden = doneCount !== RESCUE_STEPS.length;
 }
 
-function renderSteps() {
+function renderSteps(animateId = null) {
   const progress = getRescueProgress();
   updateTrackerHeader(progress);
 
   stepsMount.innerHTML = RESCUE_STEPS.map((step) => {
     const isDone = Boolean(progress[step.id]);
+    const popClass = isDone && animateId === step.id ? "check-pop" : "";
     let actionButton = "";
     if (step.actionType === "tel1930") {
       actionButton = `<a href="tel:1930" class="btn btn-safe">Call 1930</a>`;
@@ -52,10 +53,13 @@ function renderSteps() {
     return `
       <article class="tracker-step ${isDone ? "is-done" : ""}">
         <div class="row-wrap" style="justify-content:space-between;">
-          <h3 style="margin:0;">${step.title}</h3>
+          <div class="row-wrap" style="gap:12px;">
+            ${getTrackerStepSvg(step.id)}
+            <h3 style="margin:0;">${step.title}</h3>
+          </div>
           <button
             type="button"
-            class="btn ${isDone ? "btn-safe" : "btn-outline"}"
+            class="btn ${isDone ? "btn-safe" : "btn-outline"} ${popClass}"
             data-toggle-step="${step.id}"
             aria-pressed="${isDone ? "true" : "false"}"
           >
@@ -79,8 +83,9 @@ function renderSteps() {
     btn.addEventListener("click", () => {
       const id = btn.getAttribute("data-toggle-step");
       const current = getRescueProgress();
-      setRescueStepDone(id, !current[id]);
-      renderSteps();
+      const nextDone = !current[id];
+      setRescueStepDone(id, nextDone);
+      renderSteps(nextDone ? id : null);
     });
   });
 

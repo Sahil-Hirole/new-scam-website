@@ -1,9 +1,9 @@
 import { CALL_SIGNS } from "./config.js";
-import { getOwlSvg } from "./mascot.js";
+import { getSaathiSvg } from "./mascot.js";
 import { initSharedChrome, showToast, activateFocusTrap } from "./ui.js";
 import { speakText, stopSpeaking, startVoiceInput } from "./speech.js";
 import { checkScam } from "./api.js";
-import { renderResultPanel } from "./result-view.js";
+import { renderResultPanel, getMeterColorForScore } from "./result-view.js";
 
 initSharedChrome("call");
 
@@ -16,6 +16,8 @@ const SAY_LINES = [
 const selectedIds = new Set();
 let alertShownOnce = false;
 let currentScore = 0;
+let displayedScore = 0;
+let scoreAnimFrame = null;
 
 const listEl = document.getElementById("call-signs-list");
 const scoreEl = document.getElementById("call-score-val");
@@ -27,7 +29,7 @@ const forceAlertBtn = document.getElementById("call-force-alert-btn");
 const alertOwlMount = document.getElementById("alert-owl-mount");
 
 if (alertOwlMount) {
-  alertOwlMount.innerHTML = getOwlSvg("alert", 82, "Alert owl warning");
+  alertOwlMount.innerHTML = getSaathiSvg("alert", 88, "Saathi alert warning face");
 }
 
 let releaseAlertTrap = null;
@@ -56,6 +58,33 @@ function showFullscreenAlert() {
   releaseAlertTrap = activateFocusTrap(alertModal, dismissAlert);
 }
 
+function animateScoreNumber(target) {
+  cancelAnimationFrame(scoreAnimFrame);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    displayedScore = target;
+    scoreEl.textContent = String(target);
+    fillEl.style.background = getMeterColorForScore(target);
+    return;
+  }
+
+  const startVal = displayedScore;
+  const startTime = performance.now();
+  const duration = 380;
+
+  function step(now) {
+    const p = Math.min(1, (now - startTime) / duration);
+    const val = Math.round(startVal + (target - startVal) * p);
+    displayedScore = val;
+    scoreEl.textContent = String(val);
+    fillEl.style.background = getMeterColorForScore(val);
+    if (p < 1) {
+      scoreAnimFrame = requestAnimationFrame(step);
+    }
+  }
+
+  scoreAnimFrame = requestAnimationFrame(step);
+}
+
 function updateCallMeter() {
   let total = 0;
   CALL_SIGNS.forEach((s) => {
@@ -63,14 +92,13 @@ function updateCallMeter() {
   });
   currentScore = Math.min(100, total);
 
-  scoreEl.textContent = String(currentScore);
+  animateScoreNumber(currentScore);
   trackEl.setAttribute("aria-valuenow", String(currentScore));
   fillEl.style.transform = `scaleX(${currentScore / 100})`;
 
   if (currentScore >= 70) {
     bandEl.textContent = "Very high risk";
     bandEl.style.color = "var(--danger)";
-    fillEl.style.background = "var(--danger)";
     forceAlertBtn.hidden = false;
     if (!alertShownOnce) {
       alertShownOnce = true;
@@ -79,13 +107,11 @@ function updateCallMeter() {
   } else if (currentScore >= 35) {
     bandEl.textContent = "High risk";
     bandEl.style.color = "var(--amber-dark)";
-    fillEl.style.background = "var(--amber)";
     forceAlertBtn.hidden = true;
     alertShownOnce = false;
   } else {
     bandEl.textContent = "Not enough signs yet. Stay careful.";
     bandEl.style.color = "var(--safe)";
-    fillEl.style.background = "var(--safe)";
     forceAlertBtn.hidden = true;
     alertShownOnce = false;
   }
@@ -109,15 +135,24 @@ if (listEl) {
   listEl.querySelectorAll("[data-sign-id]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const id = btn.getAttribute("data-sign-id");
+      const box = btn.querySelector(".sign-check-box");
       const active = selectedIds.has(id);
+
+      btn.classList.add("is-tap-pop");
+      setTimeout(() => btn.classList.remove("is-tap-pop"), 180);
+
       if (active) {
         selectedIds.delete(id);
         btn.setAttribute("aria-pressed", "false");
-        btn.querySelector(".sign-check-box").textContent = "";
+        box.textContent = "";
+        box.classList.remove("check-pop");
       } else {
         selectedIds.add(id);
         btn.setAttribute("aria-pressed", "true");
-        btn.querySelector(".sign-check-box").textContent = "✓";
+        box.textContent = "✓";
+        box.classList.remove("check-pop");
+        void box.offsetWidth;
+        box.classList.add("check-pop");
       }
       updateCallMeter();
     });
@@ -128,7 +163,9 @@ document.getElementById("call-reset-btn")?.addEventListener("click", () => {
   selectedIds.clear();
   listEl?.querySelectorAll("[data-sign-id]").forEach((btn) => {
     btn.setAttribute("aria-pressed", "false");
-    btn.querySelector(".sign-check-box").textContent = "";
+    const box = btn.querySelector(".sign-check-box");
+    box.textContent = "";
+    box.classList.remove("check-pop");
   });
   updateCallMeter();
 });

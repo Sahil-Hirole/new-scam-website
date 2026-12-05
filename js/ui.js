@@ -1,7 +1,8 @@
-// Shared UI chrome: sticky header, mobile drawer, 60-second Ruko Pause modal, floating button, footer, and toasts.
+// Shared UI chrome: scroll-shrinking header, mobile drawer, 60-second Ruko Pause modal,
+// floating Call 1930 + Ruko dock, hero pattern injection, scroll reveal, footer, and toasts.
 
 import { NAV_PAGES } from "./config.js";
-import { getOwlSvg } from "./mascot.js";
+import { getSaathiSvg, getHeroPatternSvg } from "./mascot.js";
 import { getPreferences, savePreferences, getTrustedContacts } from "./storage.js";
 import { speakText, stopSpeaking } from "./speech.js";
 
@@ -41,11 +42,11 @@ export function launchConfetti() {
   const wrap = document.createElement("div");
   wrap.className = "confetti-burst";
   wrap.setAttribute("aria-hidden", "true");
-  const colors = ["#0FB5AE", "#FFB020", "#FF5A4F", "#3B6CF6", "#1E9E6A"];
-  for (let i = 0; i < 24; i++) {
+  const colors = ["#4263EB", "#8957E5", "#F5A6C8", "#43C6D9", "#FF8066", "#1E9E6A", "#E39A12"];
+  for (let i = 0; i < 28; i++) {
     const piece = document.createElement("span");
     piece.className = "confetti-piece";
-    piece.style.left = `${10 + Math.random() * 80}%`;
+    piece.style.left = `${8 + Math.random() * 84}%`;
     piece.style.backgroundColor = colors[i % colors.length];
     piece.style.animationDelay = `${Math.random() * 0.25}s`;
     wrap.appendChild(piece);
@@ -145,7 +146,7 @@ function renderPauseModal() {
       <div class="pause-body">
         <div class="breathe-stage">
           <div class="breathe-circle" aria-hidden="true">
-            ${getOwlSvg("calm", 78, "")}
+            ${getSaathiSvg("calm", 78, "")}
           </div>
           <p id="pause-breath-cue" style="font-weight:700; margin:0;">Breathe in slowly... breathe out slowly...</p>
           <p class="tabular-nums" style="margin:0; font-weight:700; color:var(--teal-dark);">
@@ -183,7 +184,7 @@ function renderPauseModal() {
           <button type="button" class="btn btn-outline" id="pause-read-btn">Read aloud</button>
           <a href="check.html" class="btn btn-primary">Check a message</a>
           <a href="call.html" class="btn btn-outline">I'm on a call</a>
-          <a href="circle.html" class="btn btn-teal" id="pause-trust-link">Call someone you trust</a>
+          <a href="circle.html" class="btn btn-family" id="pause-trust-link">Call someone you trust</a>
         </div>
       </div>
     </div>
@@ -218,7 +219,7 @@ function renderPauseModal() {
 
     if (yesCount >= 2) {
       resultBox.hidden = false;
-      resultBox.className = "card section-gap verdict-high";
+      resultBox.className = "card section-gap verdict-card-high";
       resultBox.innerHTML = `
         <h3>Very likely a scam.</h3>
         <p><strong>Do not pay. Do not share OTP. Call 1930.</strong></p>
@@ -329,6 +330,62 @@ function attachButtonRipple() {
   });
 }
 
+function decorateHeroContainers() {
+  const heroBox = document.querySelector(".hero-box");
+  if (heroBox && !heroBox.querySelector(".hero-deco-svg")) {
+    heroBox.insertAdjacentHTML("afterbegin", getHeroPatternSvg());
+  }
+
+  const firstSection = document.querySelector("#main-content .container > section:first-child");
+  if (firstSection && !firstSection.classList.contains("hero-box")) {
+    firstSection.classList.add("hero-subpage");
+    if (!firstSection.querySelector(".hero-deco-svg")) {
+      firstSection.insertAdjacentHTML("afterbegin", getHeroPatternSvg());
+    }
+  }
+}
+
+function initScrollRevealAndStickyHeader(headerEl) {
+  if (headerEl) {
+    const syncScroll = () => {
+      headerEl.classList.toggle("is-scrolled", window.scrollY > 24);
+    };
+    window.addEventListener("scroll", syncScroll, { passive: true });
+    syncScroll();
+  }
+
+  if (
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    !("IntersectionObserver" in window)
+  ) {
+    return;
+  }
+
+  document.documentElement.classList.add("js-reveal-ready");
+  const sections = Array.from(document.querySelectorAll("#main-content .section-gap"));
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08 }
+  );
+
+  sections.forEach((sec) => {
+    const rect = sec.getBoundingClientRect();
+    sec.classList.add("reveal-section");
+    if (rect.top < window.innerHeight * 0.92) {
+      sec.classList.add("is-visible");
+    } else {
+      observer.observe(sec);
+    }
+  });
+}
+
 export function initSharedChrome(activePageId) {
   const prefs = getPreferences();
   applyPreferencesToDom(prefs);
@@ -359,7 +416,7 @@ export function initSharedChrome(activePageId) {
       <div class="container">
         <div class="header-bar">
           <a href="index.html" class="brand-link" aria-label="Ruko Home">
-            ${getOwlSvg("calm", 44, "")}
+            ${getSaathiSvg("calm", 44, "")}
             <span class="brand-wordmark">
               <span class="brand-title">Ruko</span>
               <span class="brand-sub">Pause. Check. Stay safe.</span>
@@ -422,10 +479,10 @@ export function initSharedChrome(activePageId) {
       <div class="container footer-grid">
         <div>
           <div class="row-wrap" style="margin-bottom:10px;">
-            ${getOwlSvg("happy", 52, "")}
+            ${getSaathiSvg("happy", 56, "")}
             <div>
               <h2 style="margin:0;">Ruko</h2>
-              <p style="margin:0; font-size:0.95rem;">Pause. Check. Stay safe.</p>
+              <p style="margin:0; font-size:0.95rem;">Pause. Check. Stay safe. Guided by Saathi.</p>
             </div>
           </div>
           <p style="font-size:0.9rem;">
@@ -446,11 +503,14 @@ export function initSharedChrome(activePageId) {
     `;
   }
 
-  // Floating Pause button
+  // Floating Call 1930 (mobile) + Ruko Pause button
   if (!document.querySelector(".floating-ruko-wrap")) {
     const floatWrap = document.createElement("div");
     floatWrap.className = "floating-ruko-wrap";
     floatWrap.innerHTML = `
+      <a href="tel:1930" class="floating-call-btn" aria-label="Call 1930 cybercrime helpline">
+        <span>Call 1930</span>
+      </a>
       <button type="button" class="floating-ruko-btn" data-open-pause="true" aria-label="Press Ruko to pause for 60 seconds">
         <span>RUKO</span>
       </button>
@@ -460,8 +520,10 @@ export function initSharedChrome(activePageId) {
 
   renderPauseModal();
   applyPreferencesToDom(prefs);
+  decorateHeroContainers();
+  initScrollRevealAndStickyHeader(headerMount);
 
-  // Bind text size + high contrast buttons across header and drawer
+  // Bind text size + high contrast + simple mode buttons across header and drawer
   document.querySelectorAll("[data-size-choice]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const size = btn.getAttribute("data-size-choice");

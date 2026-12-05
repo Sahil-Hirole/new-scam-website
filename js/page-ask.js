@@ -1,4 +1,4 @@
-import { getOwlSvg } from "./mascot.js";
+import { getSaathiSvg } from "./mascot.js";
 import { initSharedChrome, showToast } from "./ui.js";
 import { speakText, startVoiceInput } from "./speech.js";
 import { askRukoQuestion } from "./api.js";
@@ -16,7 +16,7 @@ let currentLang = "en";
 const chatHistory = [];
 
 const owlMount = document.getElementById("ask-owl-mount");
-if (owlMount) owlMount.innerHTML = getOwlSvg("calm", 58, "Ruko owl");
+if (owlMount) owlMount.innerHTML = getSaathiSvg("calm", 58, "Saathi the shield mascot");
 
 const feedEl = document.getElementById("ask-chat-feed");
 const inputEl = document.getElementById("ask-input");

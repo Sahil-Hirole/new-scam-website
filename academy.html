@@ -37,7 +37,7 @@
           </div>
         </section>
 
-        <!-- 10 Scam Cards deck -->
+        <!-- 10 Scam Cards carousel -->
         <section class="section-gap card" aria-labelledby="deck-title">
           <div class="row-wrap" style="justify-content:space-between; margin-bottom:12px;">
             <h2 id="deck-title" style="margin:0;">10 Scams Every Family Should Know</h2>
@@ -46,27 +46,32 @@
 
           <div class="chip-row" id="deck-nav-chips" style="margin-bottom:14px;"></div>
 
-          <div id="deck-card-mount" class="card card-mint"></div>
+          <div class="scam-carousel-wrap">
+            <div id="deck-card-mount" class="scam-carousel" role="region" aria-label="10 Scams Every Family Should Know cards"></div>
+          </div>
 
           <div class="row-wrap" style="margin-top:14px; justify-content:space-between;">
-            <button type="button" class="btn btn-outline" id="deck-prev-btn">Previous card</button>
+            <button type="button" class="btn btn-outline" id="deck-prev-btn">← Previous card</button>
             <button type="button" class="btn btn-outline" id="deck-read-btn">Read card aloud</button>
-            <button type="button" class="btn btn-primary" id="deck-next-btn">Next card</button>
+            <button type="button" class="btn btn-primary" id="deck-next-btn">Next card →</button>
           </div>
         </section>
 
         <!-- 5-Question Scam or Not Quiz -->
         <section class="section-gap card" aria-labelledby="quiz-title">
           <div class="row-wrap" style="justify-content:space-between;">
-            <div>
-              <h2 id="quiz-title" style="margin:0;">5-Question "Scam or Not?" Quiz</h2>
-              <p id="quiz-best-badge" style="margin:4px 0 0; font-weight:700; color:var(--teal-dark);"></p>
+            <div class="row-wrap" style="gap:12px;">
+              <span id="quiz-saathi-slot"></span>
+              <div>
+                <h2 id="quiz-title" style="margin:0;">5-Question "Scam or Not?" Quiz</h2>
+                <p id="quiz-best-badge" style="margin:4px 0 0; font-weight:700; color:var(--teal-dark);"></p>
+              </div>
             </div>
             <span id="quiz-step-badge" class="verdict-badge verdict-medium tabular-nums">Question 1 of 5</span>
           </div>
 
           <div class="meter-track" style="margin:14px 0;">
-            <div class="meter-fill" id="quiz-progress-fill" style="background:var(--teal);"></div>
+            <div class="meter-fill" id="quiz-progress-fill" style="background:var(--blue);"></div>
           </div>
 
           <div id="quiz-stage-mount"></div>

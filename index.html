@@ -35,14 +35,14 @@
         <!-- Hero -->
         <section class="hero-box" aria-labelledby="hero-title">
           <div class="hero-grid">
-            <div class="hero-inner-card">
+            <div class="hero-inner-card hero-load-in">
               <div class="row-wrap" style="margin-bottom:10px;">
                 <span id="hero-owl-slot"></span>
                 <span class="entry-tag" style="background:var(--mint);">Calm Indian scam helper</span>
               </div>
               <h1 id="hero-title">Feeling rushed? Ruko. Pause first.</h1>
-              <p id="hero-subtitle" style="font-size:1.08rem; margin-bottom:0;">
-                Check calls, messages and links before you pay, and know what to do if something goes wrong.
+              <p id="hero-subtitle" style="font-size:1.08rem; font-weight:700; color:var(--blue); min-height:2.8em; margin-bottom:0;">
+                Fake police on a video call? Pause 60 seconds first.
               </p>
               <div class="hero-actions">
                 <button type="button" class="btn btn-ruko" data-open-pause="true">
@@ -51,7 +51,7 @@
                 <a href="check.html" class="btn btn-primary">Check a message</a>
               </div>
             </div>
-            <div class="hero-art-card" id="hero-art-slot"></div>
+            <div class="hero-art-card hero-load-in" id="hero-art-slot"></div>
           </div>
         </section>
 
@@ -105,7 +105,7 @@
               <h2 id="demo-heading">Spot the red flags (try it!)</h2>
               <p style="margin-bottom:8px;">Tap the 4 highlighted phrases in this fake scam message to see the tricks.</p>
             </div>
-            <div class="verdict-badge verdict-medium tabular-nums" id="demo-counter">0 of 4 found</div>
+            <div class="verdict-badge verdict-medium tabular-nums" id="demo-counter">0 of 4 red flags found</div>
           </div>
 
           <div class="demo-message-box" id="demo-message-box">
@@ -120,18 +120,24 @@
             to clear the case."
           </div>
 
-          <div id="demo-reveal" class="card card-lilac section-gap" role="status" aria-live="polite" style="padding:16px;">
+          <div id="demo-reveal" class="demo-bubble section-gap" role="status" aria-live="polite">
             Tap any yellow phrase above to learn why scammers use it.
           </div>
         </section>
 
-        <!-- Common scams -->
+        <!-- Common scams (swipe / arrow carousel) -->
         <section class="section-gap scam-strip-section" aria-labelledby="scams-heading">
           <div class="row-wrap" style="justify-content:space-between; margin-bottom:12px;">
             <h2 id="scams-heading" style="margin:0;">Common scams in India</h2>
-            <a href="academy.html" class="btn btn-outline">Learn all 10 scams</a>
+            <div class="row-wrap">
+              <button type="button" class="btn btn-outline" id="home-scam-prev" aria-label="Scroll scams left" style="min-width:52px; padding:8px 16px;">←</button>
+              <button type="button" class="btn btn-outline" id="home-scam-next" aria-label="Scroll scams right" style="min-width:52px; padding:8px 16px;">→</button>
+              <a href="academy.html" class="btn btn-outline">Learn all 10 scams</a>
+            </div>
           </div>
-          <div class="scam-strip" id="home-scam-strip"></div>
+          <div class="scam-carousel-wrap">
+            <div class="scam-carousel" id="home-scam-strip" role="region" aria-label="Common scams in India carousel"></div>
+          </div>
         </section>
 
         <!-- How Ruko works -->
@@ -159,17 +165,19 @@
 
         <!-- Family Circle & Rescue previews -->
         <section class="section-gap grid-2">
-          <div class="card card-mint">
+          <div class="card card-family">
+            <span class="entry-tag" style="background:var(--pink-deep); color:#FFFFFF; margin-bottom:8px;">Family protection</span>
             <h2>My Family Circle</h2>
             <p>Save up to 2 trusted people on your phone so you can call them before sending money, plus send a fast family alert.</p>
-            <a href="circle.html" class="btn btn-teal">Open My Circle</a>
+            <a href="circle.html" class="btn btn-family">Open My Circle</a>
           </div>
           <div class="card card-rescue-banner">
+            <span class="rescue-accent-pill">Emergency help</span>
             <h2>Already shared an OTP or paid?</h2>
             <p>Do not panic and never blame yourself. Quick reporting on 1930 and cybercrime.gov.in helps stop more loss.</p>
             <div class="row-wrap">
               <a href="tel:1930" class="btn btn-safe">Call 1930</a>
-              <a href="rescue.html" class="btn btn-saffron">Go to Rescue Plan</a>
+              <a href="rescue.html" class="btn btn-danger">Go to Rescue Plan</a>
             </div>
           </div>
         </section>

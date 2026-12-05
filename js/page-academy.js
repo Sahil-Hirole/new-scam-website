@@ -1,66 +1,141 @@
 import { ACADEMY_CARDS, ACADEMY_QUIZ, FIVE_SAFETY_RULES } from "./config.js";
-import { getOwlSvg, getScamIconSvg } from "./mascot.js";
+import { getSaathiSvg, getScamIconSvg } from "./mascot.js";
 import { initSharedChrome, launchConfetti } from "./ui.js";
 import { speakText } from "./speech.js";
 import { getQuizProgress, saveQuizProgress } from "./storage.js";
 
 initSharedChrome("academy");
 
-// 10 Illustrated Scam Cards
+// 10 Illustrated Scam Cards horizontal swipe/arrow carousel with expand/flip details
 let deckIndex = 0;
 const deckMount = document.getElementById("deck-card-mount");
 const deckCounter = document.getElementById("deck-counter");
 const deckChips = document.getElementById("deck-nav-chips");
 
-function renderDeck() {
-  const card = ACADEMY_CARDS[deckIndex];
-  deckCounter.textContent = `Card ${deckIndex + 1} of ${ACADEMY_CARDS.length}`;
-  deckMount.innerHTML = `
-    <div class="row-wrap" style="gap:12px; margin-bottom:10px;">
-      ${getScamIconSvg(card.id)}
-      <h3 style="margin:0;">${card.title}</h3>
-    </div>
-    <p><strong>The trick:</strong> ${card.trick}</p>
-    <p><strong>The truth:</strong> ${card.rule}</p>
-    <p style="margin:0; font-weight:700; color:var(--teal-dark);"><strong>What would you do?</strong> ${card.action}</p>
-  `;
-
-  deckChips.querySelectorAll("[data-deck-idx]").forEach((btn) => {
+function syncDeckUi() {
+  if (deckCounter) {
+    deckCounter.textContent = `Card ${deckIndex + 1} of ${ACADEMY_CARDS.length}`;
+  }
+  deckChips?.querySelectorAll("[data-deck-idx]").forEach((btn) => {
     btn.classList.toggle("is-selected", Number(btn.getAttribute("data-deck-idx")) === deckIndex);
   });
 }
 
+function scrollToDeckIndex(idx) {
+  deckIndex = (idx + ACADEMY_CARDS.length) % ACADEMY_CARDS.length;
+  syncDeckUi();
+  const targetSlide = deckMount?.querySelector(`[data-slide-idx="${deckIndex}"]`);
+  if (targetSlide && deckMount) {
+    deckMount.scrollTo({
+      left: targetSlide.offsetLeft - 4,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }
+}
+
+if (deckMount) {
+  deckMount.innerHTML = ACADEMY_CARDS.map(
+    (card, idx) => `
+    <article class="scam-slide" data-slide-idx="${idx}">
+      <div>
+        <div class="row-wrap" style="gap:12px; margin-bottom:10px;">
+          ${getScamIconSvg(card.id)}
+          <h3 style="margin:0;">${card.title}</h3>
+        </div>
+        <p style="margin-bottom:8px;"><strong>The trick:</strong> ${card.trick}</p>
+        <p style="margin-bottom:8px;"><strong>The truth:</strong> ${card.rule}</p>
+        <div id="acad-detail-${idx}" class="scam-detail-panel" hidden>
+          <p><strong>How it starts:</strong> ${card.starts}</p>
+          <p><strong>What they say:</strong> "${card.theySay}"</p>
+          <p><strong>The trick:</strong> ${card.trick}</p>
+          <p style="color:var(--safe); font-weight:700;"><strong>What to do:</strong> ${card.action}</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="btn btn-outline"
+        data-toggle-acad="${idx}"
+        aria-expanded="false"
+        aria-controls="acad-detail-${idx}"
+        style="min-height:52px; padding:8px 14px;"
+      >
+        Flip for How it starts &amp; What to do
+      </button>
+    </article>
+  `
+  ).join("");
+
+  deckMount.querySelectorAll("[data-toggle-acad]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = btn.getAttribute("data-toggle-acad");
+      const panel = document.getElementById(`acad-detail-${idx}`);
+      if (!panel) return;
+      const nextOpen = panel.hidden;
+      panel.hidden = !nextOpen;
+      btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+      btn.textContent = nextOpen ? "Hide full breakdown" : "Flip for How it starts & What to do";
+    });
+  });
+
+  // Update active indicator when user swipes horizontally
+  deckMount.addEventListener(
+    "scroll",
+    () => {
+      const slides = Array.from(deckMount.querySelectorAll("[data-slide-idx]"));
+      let closestIdx = 0;
+      let minDist = Infinity;
+      const scrollLeft = deckMount.scrollLeft;
+      slides.forEach((slide, idx) => {
+        const dist = Math.abs(slide.offsetLeft - scrollLeft);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = idx;
+        }
+      });
+      if (closestIdx !== deckIndex) {
+        deckIndex = closestIdx;
+        syncDeckUi();
+      }
+    },
+    { passive: true }
+  );
+}
+
 if (deckChips) {
   deckChips.innerHTML = ACADEMY_CARDS.map(
-    (c, idx) =>
+    (_c, idx) =>
       `<button type="button" class="chip-btn" data-deck-idx="${idx}" style="min-width:52px; min-height:52px; padding:8px 14px;">${idx + 1}</button>`
   ).join("");
   deckChips.querySelectorAll("[data-deck-idx]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      deckIndex = Number(btn.getAttribute("data-deck-idx"));
-      renderDeck();
+      scrollToDeckIndex(Number(btn.getAttribute("data-deck-idx")));
     });
   });
 }
 
 document.getElementById("deck-prev-btn")?.addEventListener("click", () => {
-  deckIndex = (deckIndex - 1 + ACADEMY_CARDS.length) % ACADEMY_CARDS.length;
-  renderDeck();
+  scrollToDeckIndex(deckIndex - 1);
 });
 
 document.getElementById("deck-next-btn")?.addEventListener("click", () => {
-  deckIndex = (deckIndex + 1) % ACADEMY_CARDS.length;
-  renderDeck();
+  scrollToDeckIndex(deckIndex + 1);
 });
 
 document.getElementById("deck-read-btn")?.addEventListener("click", () => {
   const c = ACADEMY_CARDS[deckIndex];
-  speakText(`${c.title}. The trick: ${c.trick} The truth: ${c.rule} What to do: ${c.action}`);
+  speakText(
+    `${c.title}. How it starts: ${c.starts} What they say: ${c.theySay} The trick: ${c.trick} What to do: ${c.action}`
+  );
 });
 
-renderDeck();
+syncDeckUi();
 
-// 5-Question Quiz
+// 5-Question Quiz with Saathi mascot
+const quizSaathiSlot = document.getElementById("quiz-saathi-slot");
+if (quizSaathiSlot) {
+  quizSaathiSlot.innerHTML = getSaathiSvg("calm", 56, "Saathi the shield mascot");
+}
+
 let qIdx = 0;
 let score = 0;
 let answeredCurrent = false;
@@ -84,17 +159,25 @@ function renderQuiz() {
     refreshBestBadge();
     quizStepBadge.textContent = "Quiz finished!";
     quizFill.style.transform = "scaleX(1)";
-    launchConfetti();
+    quizFill.style.background = score >= 3 ? "var(--safe)" : "var(--amber)";
+    if (score >= 3) launchConfetti();
+
+    const expression = score >= 3 ? "happy" : "alert";
+    const saathiMsg =
+      score >= 3 ? "Happy Saathi shield giving thumbs up" : "Alert Saathi shield encouraging practice";
+
     quizMount.innerHTML = `
-      <div class="card card-mint" style="text-align:center;">
+      <div class="card ${score >= 3 ? "verdict-card-low" : "verdict-card-medium"}" style="text-align:center;">
         <div style="display:flex; justify-content:center; margin-bottom:10px;">
-          ${getOwlSvg("happy", 80, "Happy Ruko owl celebrating")}
+          ${getSaathiSvg(expression, 86, saathiMsg)}
         </div>
         <h3>You scored ${score} out of ${ACADEMY_QUIZ.length}!</h3>
         <p>${
           score >= 4
             ? "Great job! Share this quiz with your parents or children so the whole family stays protected."
-            : "Good practice! Review the 10 scam cards above and try once more."
+            : score >= 3
+              ? "Good work! Review any missed card above and try once more."
+              : "Good practice! Read the 10 scam cards above and play again so every trick feels easy to spot."
         }</p>
         <button type="button" class="btn btn-primary" id="quiz-retry-btn">Play quiz again</button>
       </div>
@@ -111,9 +194,10 @@ function renderQuiz() {
   const q = ACADEMY_QUIZ[qIdx];
   quizStepBadge.textContent = `Question ${qIdx + 1} of ${ACADEMY_QUIZ.length}`;
   quizFill.style.transform = `scaleX(${qIdx / ACADEMY_QUIZ.length})`;
+  quizFill.style.background = "var(--blue)";
 
   quizMount.innerHTML = `
-    <div class="card" id="quiz-question-card" style="background:var(--cream);">
+    <div class="card" id="quiz-question-card" style="background:var(--warm);">
       <p style="font-size:1.15rem; font-weight:700;">"${q.prompt}"</p>
       <div class="grid-2">
         <button type="button" class="btn btn-danger" data-quiz-choice="scam">Scam</button>
@@ -141,7 +225,7 @@ function renderQuiz() {
       }
 
       fbEl.hidden = false;
-      fbEl.className = `card section-gap ${right ? "card-mint" : "card-saffron"}`;
+      fbEl.className = `card section-gap ${right ? "verdict-card-low" : "verdict-card-medium"}`;
       fbEl.innerHTML = `
         <h3 style="margin:0 0 6px;">${right ? "Correct!" : "Watch out — here is why:"}</h3>
         <p>${q.explain}</p>
