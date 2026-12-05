@@ -1,0 +1,772 @@
+Below is an expanded, implementation-grade prompt you can paste into an AI app builder. It specifies the product, screens, data contracts, Gemini request, offline rules, accessibility, edge cases, and acceptance tests. Speech recognition support varies by browser, so the app must gracefully fall back to typing; Web Share should use navigator.share() with a clipboard fallback.[[developer.mozilla](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition)][[developer.mozilla](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API/Using_the_Web_Speech_API)][[developer.mozilla](https://developer.mozilla.org/en-US/docs/Web/API/Web_Share_API)]
+MASTER BUILD PROMPT — “SCAM CHECK”
+Build a complete, production-ready, mobile-first web application called Scam Check.
+Tagline: “Spot it. Stop it. Before it costs anything.”
+Use React 18+, TypeScript, Vite, Tailwind CSS, and the Gemini API with model gemini-2.5-flash.
+This is not a demo. Build every screen, interaction, state, fallback, validation rule, accessibility feature, and empty state end to end. Do not create placeholder text, lorem ipsum, fake buttons, unfinished pages, or hard-coded API keys.
+1. Product purpose
+Scam Check helps people in India who are scared, rushed, or confused during a possible scam.
+Primary users:
+Elderly parents
+First-time smartphone users
+Students
+Job seekers
+People receiving urgent calls, SMS, WhatsApp messages, or emails
+The app must help a user within seconds to:
+Recognise likely scam signs.
+Stop before paying or sharing private information.
+Take urgent action if money or an OTP was already shared.
+Warn family members.
+Focus on the hook stage of scams:
+Fake authority
+Panic and fear
+Urgency and deadlines
+Secrecy
+Money demands
+Greed and easy-money promises
+Cloned voices
+Fake links and websites
+2. Scam coverage
+The app must recognise and explain these scams:
+Scam type
+Core pattern
+Digital arrest
+Fake police, CBI, ED, NCB, court, customs, RBI, TRAI, or income-tax officer claims the user is under arrest
+Bank KYC scam
+Fake SMS or link says KYC has expired or the account will be blocked
+Courier/customs scam
+A parcel allegedly contains drugs, a passport, or illegal items; caller demands a fee
+Job scam
+Easy daily earnings, work-from-home job, registration fee, or task-based payment
+Investment scam
+Guaranteed returns, doubling money, crypto/stock tips, or a “limited-time” investment plan
+Cloned-voice scam
+A voice that sounds like a relative asks for urgent money and says not to call anyone
+Fake website/ad scam
+Prize, refund, cashback, cheap product, or verification link leads to a fake page
+OTP/UPI scam
+Caller or message asks for OTP, PIN, CVV, password, UPI PIN, or a screen-sharing app
+Remote-access scam
+Caller asks the user to install an app, share screen, or give remote control
+Safe-account scam
+Caller says money must be moved to a “safe account” or that a payment will “clear the case”
+3. Tone and language
+All visible UI text must be simple English at approximately Class 6 reading level.
+Rules:
+Use short sentences.
+Avoid legal, banking, cybersecurity, and technical jargon.
+Never blame the user.
+Never say “You should have known.”
+Use calm, reassuring language.
+Prefer “Do this now” over abstract advice.
+Never promise money recovery.
+Never claim a link is definitely safe.
+Never invent phone numbers, government portals, laws, or bank policies.
+Use these exact safety facts everywhere relevant:
+Digital arrest does not exist in Indian law.
+Police, CBI, ED, NCB, courts, and RBI do not arrest or interrogate people over phone or video calls.
+No genuine bank, police, or government officer asks for OTP, PIN, CVV, password, UPI PIN, or money to verify, clear, or move money to a safe account.
+Genuine KYC updates happen at a bank branch or in the bank’s official app, not through an SMS or WhatsApp link.
+India’s cybercrime helpline is 1930.
+India’s cybercrime reporting portal is cybercrime.gov.in.
+4. Accessibility and design system
+Build for a stressed older user on a small phone.
+Typography
+Use Atkinson Hyperlegible from Google Fonts.
+Base font size: 20 px minimum.
+Body text: at least 20 px.
+Important headings: 24–32 px.
+Verdict text: at least 32 px.
+Line height: at least 1.5.
+Do not use light-grey text on white backgrounds.
+Text-size control
+Add a header control with three options:
+A
+A+
+A++
+Persist the selected value in localStorage under key:
+scam-check-text-size
+Use these font-size scales:
+A: 20px base A+: 23px base A++: 26px base
+Touch targets
+Every clickable element must be at least 52 px tall.
+Primary buttons should be full width on mobile.
+Leave at least 12 px spacing between tap targets.
+Do not place destructive or urgent actions too close together.
+Colour and verdicts
+Use:
+Background: light cool grey, #F1F5F9
+Ink text: #111827
+Primary teal: #0F766E
+Dark teal: #115E59
+Light teal: #CCFBF1
+Scam red: #B91C1C
+Suspicious amber: #B45309
+Safe green: #15803D
+Card white: #FFFFFF
+Border grey: #CBD5E1
+Verdicts must always show icon and words:
+Verdict
+Display
+SCAM
+⛔ SCAM
+SUSPICIOUS
+⚠️ SUSPICIOUS
+LOOKS_SAFE
+✅ NO SCAM SIGNS
+Never use colour alone to communicate risk.
+Motion and focus
+Respect prefers-reduced-motion.
+Disable non-essential animation when reduced motion is requested.
+Show a highly visible focus ring on every focusable element.
+Use aria-live="polite" for normal result updates.
+Use aria-live="assertive" and role="alert" for the full-screen Live Call scam alert.
+Label every input, button, icon button, image, and progress meter.
+Ensure the app is usable with keyboard navigation.
+Ensure the app works from 360 px viewport width.
+5. Global layout
+Create a persistent app shell:
+Header Screen content “Protect your family” navigation button Footer
+Header
+Header contains:
+App name: Scam Check
+Tagline: “Spot it. Stop it. Before it costs anything.”
+A Home button
+Text-size selector: A, A+, A++
+Header must be sticky at the top.
+Footer
+Show this exact footer on every screen:
+Scam Check gives guidance, not a legal verdict. If you lost money, call 1930 now.
+Make 1930 a clickable tel:1930 link.
+Privacy notice
+Show this on the home screen:
+Your messages stay on your phone, except for the check itself.
+6. App state and routing
+Use client-side state-based navigation. No login and no backend user accounts.
+Screens:
+home check live emergency learn history family result
+The result screen may be a state within check, live, or emergency, but it must use the same reusable ResultCardcomponent.
+Persist in localStorage:
+Selected text size
+Last 30 checks
+Do not persist screenshots, images, OTPs, card numbers, Aadhaar numbers, or full raw sensitive text.
+7. Home screen
+The home screen must have only three large primary actions above the fold.
+Primary actions
+“I’m on a call right now”
+Opens Live Call Mode.
+Teal primary button.
+Icon: phone or call icon.
+“Check a message, link or screenshot”
+Opens Check Screen.
+White card with teal border.
+Icon: magnifying glass.
+“I already shared an OTP or sent money”
+Opens Emergency Mode.
+Red button.
+Icon: warning triangle.
+Secondary actions
+Below the primary actions:
+“Learn the common scams”
+“My past checks”
+Home privacy notice
+Display:
+Your messages stay on your phone, except for the check itself.
+Home acceptance behaviour
+The three primary buttons must be visible without scrolling on a 360 px-wide phone where possible.
+Each button must lead directly to the correct screen.
+No dead links.
+No login prompt.
+No complex onboarding.
+8. Check Screen
+This screen lets a user check a message, call script, link, or screenshot.
+Inputs
+Include:
+A large textarea labelled:
+“Paste a message or type what the caller said.”
+A voice-input button labelled:
+“Speak instead”
+A screenshot upload button labelled:
+“Add screenshot”
+A separate link input labelled:
+“Check a link”
+A primary action button labelled:
+“Check now”
+Voice input
+Use the Web Speech API.
+Set recognition language to en-IN.
+Append recognised text to the existing textarea value.
+Show a visible “Listening…” state while recognition is active.
+If the browser does not support SpeechRecognition or webkitSpeechRecognition, show:
+Voice typing is not available on this phone. Please type or paste the message.
+If recognition fails, show:
+We could not hear you. Please type or paste the message.
+Speech recognition is not universally supported across browsers, so the fallback must always work.[[developer.mozilla](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition)][[developer.mozilla](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API/Using_the_Web_Speech_API)]
+Screenshot upload
+Accept image/*.
+Allow the user to remove the selected screenshot.
+Show the selected file name.
+Send the image to Gemini as multimodal input.
+Do not store the image locally after the check is complete.
+Do not upload the image anywhere except the Gemini request.
+Link checking
+The link field must not open the link.
+Clearly state:
+We look at the link text. We do not open it or check it live.
+Also show:
+Opening unknown links is the risk.
+Analyse the URL string for:
+Lookalike bank, payment, government, or brand names
+Odd TLDs: .xyz, .top, .click, .info, .online, .site, .shop, .live, .icu, .buzz
+URL shorteners: bit.ly, tinyurl.com, cutt.ly, rb.gy, t.co, is.gd, goo.gl
+IP-address URLs
+Keywords: login, signin, kyc, verify, update, password, reset, refund, reward, winner, prize
+Misspelled domains
+Excessive hyphens or unusual numeric patterns
+Sample chips
+Add six one-tap sample chips. Tapping a chip fills the message textarea.
+Digital arrest call
+This is CBI officer Sharma. A parcel with drugs is in your name. You are under digital arrest. Stay on this video call. Do not tell anyone. Transfer money to a safe account within 2 hours to clear your name.
+Bank KYC SMS
+Dear customer, your bank KYC has expired. Your account will be blocked today. Click http://hdfc-kyc-update.xyz to update now.
+Courier customs fee
+Your parcel from London has been stopped by customs because drugs were found. Pay Rs 8,500 customs fee now or the parcel will be seized.
+Fake job offer
+Congratulations! You are selected for a work-from-home job. Earn Rs 5,000 daily. Pay Rs 1,999 registration fee today to start.
+Cloned-voice message
+Papa, I am in trouble. My phone is broken. Please send Rs 40,000 right now. Do not call me. I will explain later.
+Real bank debit alert
+Rs 1,250 debited from your account ending 4821 on 05 Dec at 10:12 AM at Big Bazaar. If you did not make this payment, call the number on the back of your card.
+The real bank debit alert must not be classified as a scam. It should produce LOOKS_SAFE or at most a cautious result, proving that the app does not cry wolf.
+Sensitive-data protection
+Before sending user text to Gemini:
+Detect possible OTPs, PINs, CVVs, passwords, card numbers, and Aadhaar numbers.
+Mask them before sending.
+Show this notice when masking occurs:
+We hid possible OTP, card or Aadhaar details before checking. Never type them here.
+Never ask the user to enter OTP, card number, Aadhaar, CVV, UPI PIN, or password into the app.
+Loading state
+Show:
+Checking. Please do not send any money while we check.
+Use aria-live="polite".
+Disable the Check button while loading.
+9. Live Call Mode
+This is the most important feature. It is for someone currently on a call who cannot type much.
+Flow
+Show one question at a time.
+Each question must have:
+Question number
+Large question text
+Huge YES button
+Huge NO button
+Live risk meter
+Progress indicator
+Use these exact questions and weights:
+Question
+Weight
+“Do they say they are police, CBI, a court, or a bank?”
+25
+“Do they say you are under arrest or in trouble?”
+30
+“Are they asking you to stay on the call or video?”
+20
+“Did they tell you not to tell anyone?”
+25
+“Are they asking for OTP, PIN, a password, or money?”
+40
+“Are they rushing you with a deadline?”
+15
+“Did they ask you to install an app or share your screen?”
+35
+Risk meter
+Calculate:
+risk score = sum of weights for every YES answer
+Cap the score at 100.
+Show a progress bar and a plain-language label:
+0–34: Low risk
+35–69: High risk
+70–100: Very high risk
+Full-screen interruption
+When score is 70 or higher, immediately replace the screen with a full-screen red alert.
+Use:
+⛔ HANG UP. This is a scam.
+Show these four actions in very large text:
+Hang up now.
+Do not pay.
+Do not share OTP.
+Call 1930.
+Include:
+A large tel:1930 button labelled “Call 1930”
+A “Read aloud” button
+A “Tell us more about the call” button
+Use role="alert" and aria-live="assertive".
+Read-aloud text
+When the user taps Read Aloud, speak:
+Hang up now. This is a scam. Do not pay. Do not share OTP. Call 1930 now.
+Use:
+SpeechSynthesisUtterance
+lang = "en-IN"
+rate = 0.85
+Follow-up description
+After the alert, or after all seven questions, show a textarea:
+Tell us more about the call
+Placeholder:
+Example: A man said he was from CBI and asked me to stay on video call.
+Send this text, plus the answered checklist, to Gemini for deeper analysis.
+Permanent reassurance
+Show this line on the Live Call screen:
+Real police, CBI and courts never arrest anyone over a phone or video call.
+10. Emergency Mode
+Title:
+I already shared an OTP or sent money
+This screen must feel calm and urgent, not shameful.
+Immediate steps
+Show these five numbered steps:
+Call 1930 now and report at cybercrime.gov.in. The sooner, the better.
+Call your bank using the number printed on the back of your card or on its official website. Ask them to block your card, account, and UPI.
+Do not send more money, even if someone says it will “get your money back.”
+Keep screenshots, phone numbers, transaction IDs, and chat messages.
+Change banking passwords and your UPI PIN.
+Add a large red button:
+Call 1930 now
+Use href="tel:1930".
+Complaint helper
+Ask exactly five questions:
+What happened?
+When did it happen?
+How much money did you send?
+How did they contact you?
+What is the transaction ID, if you have it?
+The user may write “I do not know” for any answer.
+After all five fields have content, enable a button:
+Make my complaint
+Send the answers to Gemini and generate a clear, ready-to-copy complaint summary.
+The complaint must be suitable for:
+Reading aloud to 1930
+Pasting into cybercrime.gov.in
+Sending to a bank
+The generated complaint must include:
+What happened
+When it happened
+Amount lost, if known
+How the scammer contacted the user
+Transaction ID, if provided
+A request to block the card, account, and UPI
+A request to report the fraud
+Do not include OTP, card number, Aadhaar, CVV, UPI PIN, or password in the generated complaint.
+11. Result card
+Use one reusable ResultCard component for all checks.
+Required sections
+Show in this order:
+Huge verdict banner
+Scam type
+One-sentence headline
+Risk meter
+“Do this now”
+“Why we say this”
+Original text with highlighted manipulation phrases
+Tactic legend
+“Warn your family”
+Read Aloud and Stop Reading
+Call 1930, when applicable
+“Check something else”
+Five scam-prevention rules
+Verdict banner
+Use:
+⛔ SCAM
+⚠️ SUSPICIOUS
+✅ NO SCAM SIGNS
+Risk meter
+Show:
+Numeric score: X/100
+Visual meter
+Plain-language label:
+0–34: Low risk
+35–69: High risk
+70–100: Very high risk
+Accessible role="meter" with aria-valuenow, aria-valuemin, and aria-valuemax
+Do this now
+Show maximum four steps.
+Order steps by urgency:
+If money was sent or OTP shared: call 1930 and call the bank.
+If active call: hang up and do not pay.
+If link/message: do not click, do not share OTP, PIN, or passwords.
+Tell a trusted person.
+Report to 1930 if scam or suspicious.
+Why we say this
+Show maximum three short reasons.
+Examples:
+“The message says you are under digital arrest.”
+“It asks for an OTP or PIN.”
+“It tells you not to tell anyone.”
+“It uses a link that may be fake.”
+“It promises easy daily earnings.”
+“It asks for money to clear a problem.”
+Manipulation highlighting
+Highlight phrases copied exactly from the user text.
+Attach a small tag to each phrase:
+Tactic
+Meaning
+Fake authority
+They claim to be police, bank, court, or government
+Urgency
+They pressure you to act fast
+Secrecy
+They tell you not to tell anyone
+Fear
+They threaten arrest, loss, or trouble
+Money demand
+They ask for payment, fee, OTP, or transfer
+Greed
+They promise easy money, prize, refund, or guaranteed return
+Show a legend with all six tactic names.
+Do not highlight every word. Highlight only clear manipulative phrases.
+Warn your family
+Generate a 2–3 sentence forwardable message.
+Example for a scam:
+Please do not share OTP, PIN, passwords, or money with unknown callers or messages. If someone claims to be police or a bank, hang up and call the official number yourself. For cyber fraud help in India, call 1930.
+Provide:
+Send on WhatsApp using https://wa.me/?text=...
+Copy using clipboard
+Share using Web Share API when available
+If Web Share is unavailable, automatically copy the message and show:
+Family warning copied.
+The Web Share API uses navigator.share() and should be invoked from a user action.[[developer.mozilla](https://developer.mozilla.org/en-US/docs/Web/API/Web_Share_API)][[developer.mozilla](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share)][[developer.mozilla](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Share_data_between_apps)]
+Read aloud
+Read:
+Verdict
+Headline
+Each “Do this now” step
+Use:
+utterance.lang = "en-IN"; utterance.rate = 0.85;
+Include Read aloud and Stop reading buttons.
+Call 1930
+Show a large red tel:1930 button whenever verdict is:
+SCAM
+SUSPICIOUS
+Do not show it for LOOKS_SAFE, unless the user says they already sent money or shared an OTP.
+Save to history
+Save every completed check to localStorage.
+Store:
+{ id: string; text: string; // trimmed to 300 characters verdict: Verdict; risk_score: number; scam_type: string; date: string; }
+Keep maximum 30 records, newest first.
+12. Protect Your Family
+Create a screen titled:
+Protect your family
+Family safe word
+Explain:
+Choose a secret word with your family.
+If a “relative” calls asking for money, ask for the safe word.
+Hang up and call the person back on their saved phone number.
+Do not trust a voice alone, because voices can be cloned.
+Use simple wording:
+Choose a secret word with your family. If a “relative” calls asking for money, ask for the word. Then hang up and call them back on their saved phone number.
+Share this app
+Add a one-tap button:
+Share with a parent on WhatsApp
+Use this WhatsApp message:
+Please use Scam Check before sending money or sharing OTP. Remember: police do not arrest people by video call, and no real bank asks for OTP or money to verify your account.
+Five rules
+Show these exact five rules:
+Never share OTP, PIN, CVV, or passwords.
+Police never arrest anyone by video call.
+No real officer asks for money to “verify” anything.
+Hang up and call back on an official number.
+Talk to someone you trust before paying.
+13. Learn the Scams
+Create a screen titled:
+Learn the common scams
+Scam guide cards
+Create one card for each scam type.
+Each card must contain:
+Title
+How it starts
+What they say
+The trick
+What to do
+Use these guides:
+Digital arrest
+How it starts: A caller says they are from police, CBI, ED, NCB, or a court. What they say: “You are under digital arrest. Stay on video. Do not tell anyone.” The trick: They scare you and keep you alone on the call. What to do: Hang up. Real police do not arrest people by video call. Call 1930.
+Bank KYC scam
+How it starts: An SMS or WhatsApp message says your bank account will be blocked. What they say: “Your KYC has expired. Click this link to update it.” The trick: The link opens a fake bank page and steals your details. What to do: Do not click. Open the bank’s official app or visit the branch.
+Courier or customs scam
+How it starts: Someone says a parcel in your name has drugs or a passport. What they say: “Pay customs fee now or you will be arrested.” The trick: They pass the call to a fake police officer. What to do: Hang up. Do not pay. Call 1930.
+Job or investment scam
+How it starts: You see an ad or get a message promising easy money. What they say: “Earn Rs 5,000 daily. Guaranteed return. Pay a small fee first.” The trick: They ask for money first, then disappear or ask for more. What to do: Do not pay. Real jobs do not ask for a joining fee.
+Cloned-voice call
+How it starts: A call or voice note sounds like a family member. What they say: “Papa, I am in trouble. Send money now. Do not call anyone.” The trick: AI can copy a person’s voice. The caller may not be your relative. What to do: Hang up. Call the person on their saved number. Ask for your family safe word.
+Fake website or ad
+How it starts: You see a website or ad offering a prize, refund, or cheap product. What they say: “You won! Pay a small delivery fee to claim it.” The trick: The website takes your money or card details. What to do: Do not open unknown links. Check the official app or website yourself.
+Scam or Not? quiz
+Add a five-question quiz with instant feedback.
+Use these exact scenarios:
+A caller says: “I am from CBI. You are under digital arrest. Stay on video.”
+Correct: SCAM
+Feedback: “Digital arrest is not real. Police do not arrest people by video call.”
+An SMS says: “Your bank KYC expired. Click this link now.”
+Correct: SCAM
+Feedback: “Do not click. Update KYC only in the bank’s official app or at the branch.”
+Your bank sends an alert: “Rs 500 debited from your account.”
+Correct: SAFE
+Feedback: “This can be a normal bank alert. If you did not make the payment, call the number on your card.”
+Someone says: “Pay Rs 5,000 customs fee or your parcel will be seized.”
+Correct: SCAM
+Feedback: “This is a common courier and customs scam. Do not pay.”
+A voice like your son says: “Send money now. Do not tell Mom.”
+Correct: SCAM
+Feedback: “Hang up. Call your son on his saved number and ask for your family safe word.”
+Show two buttons for each question:
+Scam
+Not a scam
+After selection, show:
+Correct: green feedback
+Incorrect: red feedback
+Explanation in both cases
+14. My past checks
+Create a screen titled:
+My past checks
+Empty state
+Show:
+No past checks yet When you check a message, it will be saved here on your phone.
+History item
+Each item must show:
+Verdict with icon and text
+Date and time
+Scam type
+Trimmed original text or “Link check”
+Risk score
+Add a button:
+Clear history
+Ask for confirmation before clearing:
+Delete all past checks from this phone?
+15. Gemini integration
+Use Gemini for the deeper analysis.
+API configuration
+Model: gemini-2.5-flash
+Temperature: 0.2
+responseMimeType: "application/json"
+responseSchema: required
+Multimodal input: screenshot image, when provided
+API key from environment variable: VITE_GEMINI_API_KEY
+Gemini’s structured-output feature uses a response schema as a blueprint for the model response, and JSON output requires the appropriate JSON MIME type and schema configuration.[[docs.cloud.google](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/multimodal/control-generated-output)]
+System instruction
+Use this exact system instruction:
+You are Scam Check, a calm assistant for non-tech-savvy people in India who may be scared right now. Analyse the call script, message, link or screenshot. Facts you must rely on: Digital arrest does not exist in Indian law; police, CBI, ED, NCB, courts and RBI never arrest or interrogate anyone over a phone or video call. No genuine bank, police or government officer asks for OTP, PIN, CVV, passwords, or money to verify, clear, or move to a safe account. Genuine KYC updates happen at the branch or in the bank's official app, never through a link in an SMS or WhatsApp message. Courier and customs scams claim a parcel with drugs or a passport is in your name and then hand you to fake police. Job and investment scams promise easy daily earnings or guaranteed returns and ask for a deposit first. A call from a relative in trouble asking for urgent money may be a cloned voice: hang up and call them back on the saved number. India's cybercrime helpline is 1930 and the portal is cybercrime.gov.in. Write at Class 6 reading level in short sentences. If the person already shared an OTP or sent money, put calling 1930 and the bank first. If unsure, answer SUSPICIOUS, never LOOKS_SAFE. Never invent facts, phone numbers or links.
+User prompt template
+Build the user prompt dynamically:
+Check this possible scam. [If screenshot attached] A screenshot is attached. [If message text present] Message or call script: <user text> [If link present] Link to analyse as text only: <user link> Return only the requested JSON.
+Response schema
+Require this exact JSON structure:
+{ "verdict": "SCAM | SUSPICIOUS | LOOKS_SAFE", "risk_score": 0, "scam_type": "string", "headline": "string", "why": ["string"], "do_now": ["string"], "tactics": [ { "phrase": "string", "tactic": "Fake authority | Urgency | Secrecy | Fear | Money demand | Greed" } ], "family_message": "string", "already_paid_or_shared": false }
+Validation rules
+Validate every Gemini response before display.
+verdict must be one of SCAM, SUSPICIOUS, LOOKS_SAFE
+risk_score must be an integer from 0 to 100
+scam_type, headline, and family_message must be non-empty strings
+why must contain 0–3 non-empty strings
+do_now must contain 1–4 non-empty strings
+tactics must contain 0–6 valid objects
+Each tactic must have a non-empty phrase and a valid tactic
+already_paid_or_shared must be boolean
+If validation fails:
+Retry the Gemini request once.
+If the retry fails, use the offline rule engine result.
+Show the note:
+Quick check using known scam signs.
+Never show a blank screen or raw API error.
+Result merging
+Run the offline rule engine first.
+Then call Gemini.
+Merge results using these rules:
+Final verdict is the higher-risk of the rule result and Gemini result.
+Final risk score is the higher of the two scores.
+Combine reasons, removing duplicates, maximum 3.
+Combine action steps, removing duplicates, maximum 4.
+Combine tactic matches, removing duplicates by phrase, maximum 6.
+If either result says money or OTP was already shared, set already_paid_or_shared to true.
+16. Offline rule engine
+The rule engine must work without internet and before Gemini.
+It must use regex-based checks and return a full CheckResult.
+Rule categories
+Implement rules for:
+Rule
+Examples
+Minimum score
+Minimum verdict
+Digital arrest
+“digital arrest”, “you are under arrest”, “warrant”, “non-bailable”
+45
+SCAM
+Fake authority
+“CBI”, “ED”, “NCB”, “police”, “customs”, “court”, “RBI”, “TRAI”, “income tax”, “cyber cell”
+25
+SUSPICIOUS
+OTP/PIN request
+“share OTP”, “send PIN”, “give password”, “tell me CVV”
+50
+SCAM
+Secrecy
+“do not tell anyone”, “stay on the call”, “do not disconnect”
+35
+SCAM
+Safe account
+“safe account”, “verify account”, “transfer to safe account”, “clear the case”
+45
+SCAM
+KYC expiry
+“KYC expired”, “account will be blocked”, “account suspended”
+30
+SUSPICIOUS
+Parcel/drugs
+“parcel with drugs”, “passport seized”, “customs stopped parcel”
+40
+SCAM
+Money demand
+“pay fee”, “send money”, “processing fee”, “customs fee”
+35
+SUSPICIOUS
+Easy money
+“guaranteed return”, “daily income”, “work from home”, “earn Rs”, “investment plan”
+30
+SUSPICIOUS
+Urgency
+“immediately”, “within 2 hours”, “today only”, “final warning”
+20
+SUSPICIOUS
+Relative trouble
+“Papa I am in trouble”, “send money now”, “do not call me”
+30
+SUSPICIOUS
+Suspicious link
+URL, risky TLD, unusual domain
+25
+SUSPICIOUS
+Shortener
+bit.ly, tinyurl.com, cutt.ly, rb.gy, t.co, is.gd, goo.gl
+30
+SUSPICIOUS
+IP URL
+http://192.168.1.1/...
+40
+SCAM
+Important exception
+Do not flag safety education as an OTP request.
+For example, this must not trigger the OTP-request rule:
+Never share your OTP, PIN, or password with anyone.
+Rule scoring
+Add the score of every matching rule.
+Cap final score at 100.
+If score is 70 or above, verdict must be SCAM.
+If score is 30–69, verdict must be at least SUSPICIOUS.
+Rules may raise, but never lower, the Gemini verdict.
+Offline result note
+When Gemini is unavailable, fails, rate-limits, or returns invalid JSON, display:
+Quick check using known scam signs.
+17. Data models
+Use these TypeScript types:
+export type Verdict = "SCAM" | "SUSPICIOUS" | "LOOKS_SAFE"; export type Tactic = | "Fake authority" | "Urgency" | "Secrecy" | "Fear" | "Money demand" | "Greed"; export interface TacticMatch { phrase: string; tactic: Tactic; } export interface CheckResult { verdict: Verdict; risk_score: number; scam_type: string; headline: string; why: string[]; do_now: string[]; tactics: TacticMatch[]; family_message: string; already_paid_or_shared: boolean; source: "gemini" | "rules"; } export interface HistoryItem { id: string; text: string; verdict: Verdict; risk_score: number; scam_type: string; date: string; } export type Screen = | "home" | "check" | "live" | "emergency" | "learn" | "history" | "family";
+18. Required file structure
+Create this exact structure:
+src/ components/ Header.tsx Footer.tsx ResultCard.tsx RiskMeter.tsx screens/ Home.tsx CheckScreen.tsx LiveCall.tsx Emergency.tsx Learn.tsx History.tsx Family.tsx lib/ gemini.ts rules.ts speech.ts history.ts constants.ts types.ts App.tsx main.tsx index.css
+Put all scam rules, UI copy, sample messages, quiz questions, family rules, scam guides, Gemini schema, and system instruction in src/constants.ts.
+19. Error and edge cases
+Handle all of these:
+Situation
+Required behaviour
+No internet
+Use offline rules and show “Quick check using known scam signs.”
+Gemini API key missing
+Use offline rules; do not crash
+Gemini returns invalid JSON
+Retry once, then use rules
+Gemini returns unsafe/invalid fields
+Validate and fall back
+User submits empty form
+Disable Check button
+User submits only a link
+Run link rules and Gemini link analysis
+User submits only a screenshot
+Send image to Gemini multimodal input
+User pastes OTP/card/Aadhaar
+Mask it and show notice
+User says “I sent money”
+Emergency-first actions and already_paid_or_shared = true
+User says “never share OTP”
+Do not treat as an OTP request
+Voice input unsupported
+Show fallback message
+Speech synthesis unsupported
+Show friendly fallback
+Web Share unsupported
+Copy to clipboard
+User opens app offline
+Home, Live Call checklist, Learn, Family, and rule-based Check must work
+User taps Call 1930
+Open tel:1930
+History is empty
+Show friendly empty state
+localStorage unavailable
+App must still work without history
+20. Exact UI copy
+Use this copy exactly where indicated.
+Home
+What do you need right now? Choose one. You do not need to log in. I’m on a call right now Check a message, link or screenshot I already shared an OTP or sent money Learn the common scams My past checks Your messages stay on your phone, except for the check itself.
+Check Screen
+Paste a message or type what the caller said. Speak instead Add screenshot Check a link We look at the link text. We do not open it or check it live. Opening unknown links is the risk. Check now Checking. Please do not send any money while we check.
+Live Call
+Do they say they are police, CBI, a court, or a bank? Do they say you are under arrest or in trouble? Are they asking you to stay on the call or video? Did they tell you not to tell anyone? Are they asking for OTP, PIN, a password, or money? Are they rushing you with a deadline? Did they ask you to install an app or share your screen? Real police, CBI and courts never arrest anyone over a phone or video call. HANG UP. This is a scam. 1. Hang up now. 2. Do not pay. 3. Do not share OTP. 4. Call 1930.
+Emergency
+Act now 1. Call 1930 now and report at cybercrime.gov.in. The sooner, the better. 2. Call your bank using the number printed on the back of your card or on its official website. Ask them to block your card, account and UPI. 3. Do not send more money, even if told it will “get your money back”. 4. Keep screenshots, phone numbers, transaction IDs. 5. Change banking passwords and UPI PIN. Call 1930 now Complaint helper What happened? When did it happen? How much money did you send? How did they contact you? What is the transaction ID, if you have it? Make my complaint
+Result card
+Do this now Why we say this What you shared Warn your family Send on WhatsApp Copy Share Read aloud Stop reading Call 1930 Check something else 5 rules that stop 90% of scams
+Family
+Family safe word Choose a secret word with your family. If a “relative” calls asking for money, ask for the word. Then hang up and call them back on their saved phone number. Share this app Share with a parent on WhatsApp 5 rules that stop 90% of scams
+21. Acceptance tests
+The builder must ensure all of these work:
+Opening the app shows three large home actions without login.
+Text-size selection persists after refresh.
+Tapping “I’m on a call right now” opens Live Call Mode.
+Answering enough YES questions triggers the full-screen red scam alert.
+The alert includes Call 1930 and Read Aloud.
+Tapping “Check a message, link or screenshot” opens Check Screen.
+Each sample chip fills the textarea.
+Voice input works where supported and shows a fallback where unsupported.
+A screenshot can be selected and sent to Gemini.
+A link can be checked without opening it.
+The digital-arrest sample returns SCAM.
+The real bank debit-alert sample does not return SCAM.
+If Gemini is unavailable, the app still returns a rule-based result.
+If Gemini returns invalid JSON, the app retries once, then falls back to rules.
+OTP-like text is masked before being sent to Gemini.
+The result card shows verdict, risk meter, actions, reasons, tactics, family message, and Read Aloud.
+WhatsApp, Copy, and Share buttons work or gracefully fall back.
+Call 1930 opens the phone dialler.
+Emergency Mode shows all five urgent steps.
+Complaint helper creates a copy-ready complaint after all five questions are answered.
+Learn screen shows all six scam guides.
+Quiz gives instant feedback for all five questions.
+History saves completed checks and shows an empty state when empty.
+Footer appears on every screen.
+The app is usable at 360 px width.
+All buttons meet the 52 px minimum height.
+The app works without login.
+No dead buttons or unfinished screens remain.
+22. Final build instruction
+Build the complete application now.
+Do not create only a UI mock-up.
+Implement:
+All screens
+All components
+All state
+All Gemini calls
+All fallbacks
+All offline rules
+All accessibility behaviour
+All sample data
+All history behaviour
+All share and speech features
+All emergency actions
+All error states
+All empty states
+The final app must feel like a calm emergency helper that a scared person can use immediately:
+“Spot it. Stop it. Before it costs anything.”

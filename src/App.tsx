@@ -1,0 +1,94 @@
+import { useEffect, useState } from "react";
+import { Footer } from "./components/Footer";
+import { Header } from "./components/Header";
+import {
+  clearHistoryStorage,
+  loadHistory,
+  loadTextSize,
+  saveCheckToHistory,
+  saveTextSize,
+} from "./lib/history";
+import { stopSpeaking } from "./lib/speech";
+import { CheckScreen } from "./screens/CheckScreen";
+import { Emergency } from "./screens/Emergency";
+import { Family } from "./screens/Family";
+import { History } from "./screens/History";
+import { Home } from "./screens/Home";
+import { Learn } from "./screens/Learn";
+import { LiveCall } from "./screens/LiveCall";
+import type { CheckResult, HistoryItem, Screen, TextSize } from "./types";
+
+export default function App() {
+  const [screen, setScreen] = useState<Screen>("home");
+  const [textSize, setTextSize] = useState<TextSize>(() => loadTextSize());
+  const [historyItems, setHistoryItems] = useState<HistoryItem[]>(() =>
+    loadHistory()
+  );
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-text-size", textSize);
+    saveTextSize(textSize);
+  }, [textSize]);
+
+  function navigateTo(nextScreen: Screen) {
+    stopSpeaking();
+    setScreen(nextScreen);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function handleCheckCompleted(
+    rawText: string,
+    linkText: string,
+    result: CheckResult
+  ) {
+    const updated = saveCheckToHistory(rawText, linkText, result);
+    setHistoryItems(updated);
+  }
+
+  function handleClearHistory() {
+    clearHistoryStorage();
+    setHistoryItems([]);
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F4F7F9] text-[#0F1F2E]">
+      <Header
+        currentScreen={screen}
+        textSize={textSize}
+        historyCount={historyItems.length}
+        onNavigate={navigateTo}
+        onChangeTextSize={setTextSize}
+      />
+
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-8">
+        {screen === "home" && (
+          <Home
+            onNavigate={navigateTo}
+            onCheckCompleted={handleCheckCompleted}
+            historyCount={historyItems.length}
+          />
+        )}
+        {screen === "check" && (
+          <CheckScreen
+            onCheckCompleted={handleCheckCompleted}
+            onNavigate={navigateTo}
+          />
+        )}
+        {screen === "live" && (
+          <LiveCall onCheckCompleted={handleCheckCompleted} />
+        )}
+        {screen === "emergency" && <Emergency />}
+        {screen === "learn" && <Learn />}
+        {screen === "history" && (
+          <History
+            items={historyItems}
+            onClearHistory={handleClearHistory}
+          />
+        )}
+        {screen === "family" && <Family />}
+      </main>
+
+      <Footer onNavigate={navigateTo} />
+    </div>
+  );
+}

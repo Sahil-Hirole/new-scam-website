@@ -1,0 +1,6 @@
+{
+  "name": "Scam Check",
+  "description": "Spot it. Stop it. Before it costs anything. Calm, instant scam checking for calls, messages, links, and screenshots in India.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
